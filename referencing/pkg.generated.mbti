@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/referencing"
 
 import {
@@ -85,9 +85,7 @@ pub fn Anchor::resolve(Self, Resolver) -> Resolved raise
 pub impl Eq for Anchor
 pub impl Show for Anchor
 
-pub struct Registry {
-  // private fields
-}
+type Registry
 pub fn Registry::anchor(Self, String, String) -> Retrieved[Anchor] raise
 pub fn Registry::at(Self, String) -> Resource raise ReferencingError
 pub fn Registry::combine(Self, ArrayView[Self]) -> Self raise @urllib.ValueError
@@ -119,9 +117,7 @@ pub(all) struct Resolved {
   resolver : Resolver
 }
 
-pub struct Resolver {
-  // private fields
-}
+type Resolver
 pub fn Resolver::base_uri(Self) -> String
 pub fn Resolver::dynamic_scope(Self) -> Iter[(String, Registry)]
 pub fn Resolver::in_subresource(Self, Resource) -> Self raise @urllib.ValueError

@@ -51,9 +51,9 @@ let parser_cache : Map[String, ParsedResult] = Map([])
 
 ///|
 /// The JMESPath parser (`jmespath.parser.Parser`).
-pub struct Parser {
-  priv mut tokens : Array[Token]
-  priv mut index : Int32
+struct Parser {
+  mut tokens : Array[Token]
+  mut index : Int32
 }
 
 ///|
