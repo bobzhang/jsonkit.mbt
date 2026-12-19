@@ -9,8 +9,8 @@
 /// types, unresolvable references, ...) are raised while consuming.
 ///
 /// Each consumption re-runs the computation.
-pub struct Errors {
-  priv run : ((ValidationError) -> Bool raise) -> Bool raise
+struct Errors {
+  run : ((ValidationError) -> Bool raise) -> Bool raise
 }
 
 ///|

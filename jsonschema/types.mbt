@@ -9,8 +9,8 @@ pub type TypeCheckFn = (TypeChecker, Json) -> Bool raise
 /// A `TypeChecker` performs type checking for a validator, converting
 /// between the defined JSON Schema types and JSON values.  It is immutable:
 /// `redefine`, `redefine_many` and `remove` each return a new checker.
-pub struct TypeChecker {
-  priv type_checkers : Map[String, TypeCheckFn]
+struct TypeChecker {
+  type_checkers : Map[String, TypeCheckFn]
 }
 
 ///|

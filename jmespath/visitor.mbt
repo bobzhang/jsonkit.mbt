@@ -63,9 +63,9 @@ pub fn Expression::visit(
 
 ///|
 /// Evaluates AST nodes against JSON values (`TreeInterpreter`).
-pub struct TreeInterpreter {
-  priv options : Options
-  priv functions : Functions
+struct TreeInterpreter {
+  options : Options
+  functions : Functions
 }
 
 ///|

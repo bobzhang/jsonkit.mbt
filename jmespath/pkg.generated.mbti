@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/jmespath"
 
 import {
@@ -64,18 +64,14 @@ pub(all) struct FunctionSpec {
   signature : Array[ArgSpec]
 }
 
-pub struct Functions {
-  // private fields
-}
+type Functions
 pub fn Functions::call_function(Self, String, Array[Value]) -> @json.Json raise JMESPathError
 pub fn Functions::get(Self, String) -> FunctionSpec?
 pub fn Functions::names(Self) -> Array[String]
 pub fn Functions::new() -> Self
 pub fn Functions::register_function(Self, String, Array[ArgSpec], (Array[Value]) -> @json.Json raise JMESPathError) -> Unit
 
-pub struct Lexer {
-  // private fields
-}
+type Lexer
 pub fn Lexer::new() -> Self
 pub fn Lexer::tokenize(Self, String) -> Array[Token] raise JMESPathError
 
@@ -123,9 +119,7 @@ pub fn ParsedResult::render_dot_file(Self) -> String
 pub fn ParsedResult::search(Self, @json.Json, options? : Options) -> @json.Json raise JMESPathError
 pub impl Show for ParsedResult
 
-pub struct Parser {
-  // private fields
-}
+type Parser
 pub fn Parser::cache_size() -> Int32
 pub fn Parser::new() -> Self
 pub fn Parser::parse(Self, String) -> ParsedResult raise JMESPathError
@@ -146,9 +140,7 @@ pub(all) enum TokenValue {
   Literal(@json.Json)
 }
 
-pub struct TreeInterpreter {
-  // private fields
-}
+type TreeInterpreter
 pub fn TreeInterpreter::new(options? : Options) -> Self
 pub fn TreeInterpreter::options(Self) -> Options
 pub fn TreeInterpreter::visit(Self, Node, @json.Json) -> @json.Json raise JMESPathError

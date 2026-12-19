@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/jsonschema"
 
 import {
@@ -152,9 +152,7 @@ pub fn ErrorTree::new(errors? : ArrayView[ValidationError], instance? : @json.Js
 pub fn ErrorTree::total_errors(Self) -> Int32
 pub impl Show for ErrorTree
 
-pub struct Errors {
-  // private fields
-}
+type Errors
 pub fn Errors::each(Self, (ValidationError) -> Unit raise) -> Unit raise
 pub fn Errors::empty() -> Self
 pub fn Errors::first(Self) -> ValidationError? raise
@@ -198,9 +196,7 @@ pub(all) struct Relevance {
   not_matching_type : Bool
 }
 
-pub struct TypeChecker {
-  // private fields
-}
+type TypeChecker
 pub fn TypeChecker::is_type(Self, @json.Json, String) -> Bool raise
 pub fn TypeChecker::new(type_checkers? : ArrayView[(String, (Self, @json.Json) -> Bool raise)]) -> Self
 pub fn TypeChecker::redefine(Self, String, (Self, @json.Json) -> Bool raise) -> Self

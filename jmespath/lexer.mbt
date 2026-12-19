@@ -37,11 +37,11 @@ pub(all) struct Token {
 
 ///|
 /// The JMESPath tokenizer (`jmespath.lexer.Lexer`).
-pub struct Lexer {
-  priv mut position : Int32
-  priv mut chars : Array[Char]
-  priv mut current : Char?
-  priv mut length : Int32
+struct Lexer {
+  mut position : Int32
+  mut chars : Array[Char]
+  mut current : Char?
+  mut length : Int32
 }
 
 ///|

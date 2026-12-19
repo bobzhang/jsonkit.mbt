@@ -38,8 +38,8 @@ pub(all) struct FunctionSpec {
 
 ///|
 /// A table of JMESPath functions (`jmespath.functions.Functions`).
-pub struct Functions {
-  priv function_table : Map[String, FunctionSpec]
+struct Functions {
+  function_table : Map[String, FunctionSpec]
 }
 
 ///|

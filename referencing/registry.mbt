@@ -29,11 +29,11 @@ pub(all) struct Retrieved[T] {
 /// return a `Resource` or else raise `NoSuchResource` indicating that the
 /// resource does not exist even according to the retrieval logic; any other
 /// error is wrapped in `Unretrievable`.
-pub struct Registry {
-  priv resources : @hashmap.HashMap[String, Resource]
-  priv anchors : @hashmap.HashMap[(String, String), Anchor]
-  priv uncrawled : @hashset.HashSet[String]
-  priv retrieve : ((String) -> Resource raise)?
+struct Registry {
+  resources : @hashmap.HashMap[String, Resource]
+  anchors : @hashmap.HashMap[(String, String), Anchor]
+  uncrawled : @hashset.HashSet[String]
+  retrieve : ((String) -> Resource raise)?
 }
 
 ///|

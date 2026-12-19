@@ -27,10 +27,10 @@ pub(all) struct Resolved {
 /// *new* base URI for future reference resolution (e.g. if an intermediate
 /// resource sets a new base URI), or may involve encountering additional
 /// subresources and adding them to a new registry.
-pub struct Resolver {
-  priv base_uri : String
-  priv registry : Registry
-  priv previous : @list.List[String]
+struct Resolver {
+  base_uri : String
+  registry : Registry
+  previous : @list.List[String]
 }
 
 ///|
