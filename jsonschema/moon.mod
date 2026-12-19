@@ -1,9 +1,9 @@
 name = "bobzhang/jsonschema"
 
-version = "0.1.6"
+version = "0.1.7"
 
 import {
-  "bobzhang/referencing@0.1.4",
+  "bobzhang/referencing@0.1.5",
 }
 
 readme = "README.md"
