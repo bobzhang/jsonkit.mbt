@@ -3,10 +3,10 @@
 ///|
 /// `class CustomFunctions(functions.Functions)` with `_func_length0`.
 fn custom_functions() -> @jmespath.Functions {
-  let functions = @jmespath.Functions::new()
+  let functions = @jmespath.Functions()
   functions.register_function(
     "length0",
-    [@jmespath.ArgSpec::new(["string", "array", "object", "null"])],
+    [@jmespath.ArgSpec(["string", "array", "object", "null"])],
     args => {
       match args[0] {
         Data(Null) => Json::number(0.0)
@@ -22,7 +22,7 @@ fn custom_functions() -> @jmespath.Functions {
 
 ///|
 test "custom functions: null to nonetype" {
-  let options = @jmespath.Options::new(custom_functions=custom_functions())
+  let options = @jmespath.Options(custom_functions=custom_functions())
   let data : Json = { "a": { "b": [1, 2, 3] } }
   json_inspect(@jmespath.search("length0(a.b)", data, options~), content=3)
   json_inspect(@jmespath.search("length0(a.c)", data, options~), content=0)
@@ -30,7 +30,7 @@ test "custom functions: null to nonetype" {
 
 ///|
 test "custom functions: signature is enforced" {
-  let options = @jmespath.Options::new(custom_functions=custom_functions())
+  let options = @jmespath.Options(custom_functions=custom_functions())
   try @jmespath.search("length0(`1`)", {}, options~) catch {
     e =>
       inspect(
@@ -57,7 +57,7 @@ test "custom functions: builtins can be overridden and use exprefs" {
   // A custom function taking an expression reference, like map().
   functions.register_function(
     "count_if",
-    [@jmespath.ArgSpec::new(["expref"]), @jmespath.ArgSpec::new(["array"])],
+    [@jmespath.ArgSpec(["expref"]), @jmespath.ArgSpec(["array"])],
     args => {
       guard args is [Expref(expref), Data(Array(items))] else { Json::null() }
       let mut n = 0
@@ -70,10 +70,10 @@ test "custom functions: builtins can be overridden and use exprefs" {
     },
   )
   // Override a builtin.
-  functions.register_function("abs", [@jmespath.ArgSpec::new([])], _ => {
+  functions.register_function("abs", [@jmespath.ArgSpec([])], _ => {
     Json::string("overridden")
   })
-  let options = @jmespath.Options::new(custom_functions=functions)
+  let options = @jmespath.Options(custom_functions=functions)
   json_inspect(
     @jmespath.search("count_if(&(@ > `1`), @)", [1, 2, 3], options~),
     content=2,

@@ -34,7 +34,7 @@ fn validator_key(v : Json?) -> String {
 /// Build a tree from errors; `instance`, if known, enables indexing the tree
 /// at indices not present in it to raise the same error that indexing the
 /// instance itself would.
-pub fn ErrorTree::new(
+pub fn ErrorTree::ErrorTree(
   errors~ : ArrayView[ValidationError] = [],
   instance? : Json,
 ) -> ErrorTree {
@@ -76,7 +76,7 @@ pub fn ErrorTree::at(
   if self.contents.get(index) is Some(t) {
     return t
   }
-  guard self.instance is Some(instance) else { return ErrorTree::new() }
+  guard self.instance is Some(instance) else { return ErrorTree() }
   let child = match (instance, index) {
     (Object(m), Key(k)) =>
       match m.get(k) {
@@ -101,7 +101,7 @@ pub fn ErrorTree::at(
     (Object(_), Index(i)) => raise KeyError(i.to_string())
     _ => raise TypeError("cannot index \{@pycompat.repr(instance)}")
   }
-  ErrorTree::new(instance=child)
+  ErrorTree(instance=child)
 }
 
 ///|

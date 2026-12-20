@@ -64,7 +64,7 @@ pub fn lru_cache(maxsize~ : Int32) -> RetrieveCache {
 ///   `Resource::from_contents` without a default specification).
 /// * `cache` is the caching strategy (default: `unbounded_cache()`).
 ///
-/// The result is suitable for `Registry::new(retrieve=...)`.
+/// The result is suitable for `Registry(retrieve=...)`.
 ///
 /// ```mbt check
 /// test {
@@ -73,12 +73,8 @@ pub fn lru_cache(maxsize~ : Int32) -> RetrieveCache {
 ///     calls.push(uri)
 ///     "{\"$schema\": \"https://json-schema.org/draft/2020-12/schema\", \"foo\": \"bar\"}"
 ///   })
-///   let one = @referencing.Registry::new(retrieve~).get_or_retrieve(
-///     "urn:example:foo",
-///   )
-///   let two = @referencing.Registry::new(retrieve~).get_or_retrieve(
-///     "urn:example:foo",
-///   )
+///   let one = @referencing.Registry(retrieve~).get_or_retrieve("urn:example:foo")
+///   let two = @referencing.Registry(retrieve~).get_or_retrieve("urn:example:foo")
 ///   inspect(
 ///     one.value.contents.stringify(),
 ///     content=(

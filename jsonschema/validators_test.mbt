@@ -15,7 +15,7 @@ fn fail_keyword(
   _instance : Json,
   _schema : Json,
 ) -> @jsonschema.Errors {
-  @jsonschema.Errors::new(fn(yield_) raise {
+  @jsonschema.Errors(fn(yield_) raise {
     guard errors is Array(errors) else { return true }
     for each in errors {
       let message = match each {
@@ -39,7 +39,7 @@ fn fail_validator() -> @jsonschema.ValidatorClass {
   @jsonschema.create(
     meta_schema={ "$id": "some://meta/schema" },
     validators=[("fail", fail_keyword)],
-    type_checker=@jsonschema.TypeChecker::new(),
+    type_checker=@jsonschema.TypeChecker(),
   )
 }
 
@@ -48,7 +48,7 @@ test "create: attrs / init / iter_errors" {
   let cls = fail_validator()
   debug_inspect(cls.validators.keys().collect(), content="[\"fail\"]")
   json_inspect(cls.meta_schema, content={ "$id": "some://meta/schema" })
-  assert_true(cls.type_checker == @jsonschema.TypeChecker::new())
+  assert_true(cls.type_checker == @jsonschema.TypeChecker())
   let schema : Json = { "fail": [] }
   assert_true(cls.new(schema).schema == schema)
   inspect(cls.new(schema).iter_errors("hello").to_array().length(), content="0")
@@ -301,10 +301,7 @@ test "validator basics (every draft)" {
     assert_false(cls.new({}).is_type(true, "number"))
     // unknown formats pass; formats are not validated by default
     cls
-    .new(
-      { "format": "carrot" },
-      format_checker=@jsonschema.FormatChecker::new(),
-    )
+    .new({ "format": "carrot" }, format_checker=@jsonschema.FormatChecker())
     .validate("bugs")
     assert_true(cls.new({}).format_checker is None)
   }
@@ -315,7 +312,7 @@ test "evolve (every draft)" {
   for cls in all_classes() {
     let original = cls.new(
       { "type": "integer" },
-      format_checker=@jsonschema.FormatChecker::new(),
+      format_checker=@jsonschema.FormatChecker(),
     )
     let new = original.evolve(
       schema={ "type": "string" },
@@ -338,7 +335,7 @@ suberror Bad {
 ///|
 test "formats are validated with a checker (every draft)" {
   for cls in all_classes() {
-    let checker = @jsonschema.FormatChecker::new()
+    let checker = @jsonschema.FormatChecker()
     checker.checks(
       "foo",
       value => {
@@ -515,7 +512,7 @@ test "validate" {
 
 ///|
 test "referencing" {
-  let registry = @referencing.Registry::new(retrieve=_ => {
+  let registry = @referencing.Registry(retrieve=_ => {
     @referencing.draft202012().create_resource({ "type": "integer" })
   })
   let validator = @jsonschema.draft202012_validator.new(
@@ -529,7 +526,7 @@ test "referencing" {
   // custom registries do not retrieve remote resources
   let validator = @jsonschema.draft202012_validator.new(
     { "$ref": "https://example.com/" },
-    registry=@referencing.Registry::new(),
+    registry=@referencing.Registry(),
   )
   try validator.validate(12) catch {
     e => assert_true(@referencing.is_unresolvable(e))

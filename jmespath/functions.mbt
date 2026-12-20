@@ -20,7 +20,10 @@ pub(all) struct ArgSpec {
 }
 
 ///|
-pub fn ArgSpec::new(types : Array[String], variadic~ : Bool = false) -> ArgSpec {
+pub fn ArgSpec::ArgSpec(
+  types : Array[String],
+  variadic~ : Bool = false,
+) -> ArgSpec {
   { types, variadic, }
 }
 
@@ -44,7 +47,7 @@ struct Functions {
 
 ///|
 /// A function table with all the builtin functions.
-pub fn Functions::new() -> Functions {
+pub fn Functions::Functions() -> Functions {
   { function_table: builtin_function_table(), }
 }
 
@@ -54,12 +57,12 @@ pub fn Functions::new() -> Functions {
 ///
 /// ```mbt check
 /// test {
-///   let functions = @jmespath.Functions::new()
-///   functions.register_function("double", [@jmespath.ArgSpec::new(["number"])], args => {
+///   let functions = @jmespath.Functions()
+///   functions.register_function("double", [@jmespath.ArgSpec(["number"])], args => {
 ///     guard args[0] is Data(Number(n, ..)) else { Json::null() }
 ///     Json::number(n * 2.0)
 ///   })
-///   let options = @jmespath.Options::new(custom_functions=functions)
+///   let options = @jmespath.Options(custom_functions=functions)
 ///   let result = @jmespath.search("double(`21`)", Json::null(), options~)
 ///   json_inspect(result, content=42)
 /// }
@@ -101,7 +104,7 @@ pub fn Functions::call_function(
 
 ///|
 /// The table used when `Options` has no custom functions.
-let default_functions : Functions = Functions::new()
+let default_functions : Functions = Functions()
 
 // ---------------------------------------------------------------------------
 // Type checking
@@ -767,8 +770,8 @@ fn func_max_by(args : Array[Value]) -> Json raise JMESPathError {
 
 ///|
 fn builtin_function_table() -> Map[String, FunctionSpec] {
-  let any = ArgSpec::new([])
-  let t = (types : Array[String]) => ArgSpec::new(types)
+  let any = ArgSpec([])
+  let t = (types : Array[String]) => ArgSpec(types)
   let table : Map[String, FunctionSpec] = Map([])
   let def = (name : String, signature : Array[ArgSpec], function : FunctionImpl) => {
     table[name] = { function, signature, }
@@ -787,12 +790,12 @@ fn builtin_function_table() -> Map[String, FunctionSpec] {
     func_min_max(args, ">")
   })
   def("max_by", [t(["array"]), t(["expref"])], func_max_by)
-  def("merge", [ArgSpec::new(["object"], variadic=true)], func_merge)
+  def("merge", [ArgSpec(["object"], variadic=true)], func_merge)
   def("min", [t(["array-number", "array-string"])], args => {
     func_min_max(args, "<")
   })
   def("min_by", [t(["array"]), t(["expref"])], func_min_by)
-  def("not_null", [ArgSpec::new([], variadic=true)], func_not_null)
+  def("not_null", [ArgSpec([], variadic=true)], func_not_null)
   def("reverse", [t(["array", "string"])], args => func_reverse(args))
   def("sort", [t(["array-string", "array-number"])], func_sort)
   def("sort_by", [t(["array"]), t(["expref"])], func_sort_by)

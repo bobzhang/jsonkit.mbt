@@ -59,7 +59,7 @@ pub fn anchors_2020(
   let anchors = []
   if string_member(contents, "$anchor") is Some(name) {
     anchors.push(
-      Anchor::new(name~, resource=specification.create_resource(contents)),
+      Anchor(name~, resource=specification.create_resource(contents)),
     )
   }
   if string_member(contents, "$dynamicAnchor") is Some(name) {
@@ -80,7 +80,7 @@ pub fn anchors_2019(
 ) -> Array[Anchor] {
   match string_member(contents, "$anchor") {
     Some(name) =>
-      [Anchor::new(name~, resource=specification.create_resource(contents))]
+      [Anchor(name~, resource=specification.create_resource(contents))]
     None => []
   }
 }
@@ -94,7 +94,7 @@ fn legacy_anchor_in(
   match string_member(contents, key) {
     Some(id) if id.has_prefix("#") =>
       [
-        Anchor::new(
+        Anchor(
           name=id.clamped_view(start=1).to_owned(),
           resource=specification.create_resource(contents),
         ),

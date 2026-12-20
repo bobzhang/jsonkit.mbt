@@ -14,7 +14,7 @@ pub struct Resource {
 ///|
 /// Create a resource with an explicit specification
 /// (Python's `Resource(contents=..., specification=...)`).
-pub fn Resource::new(
+pub fn Resource::Resource(
   contents : Json,
   specification~ : Specification,
 ) -> Resource {

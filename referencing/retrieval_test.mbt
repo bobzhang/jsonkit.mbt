@@ -7,7 +7,7 @@ test "it caches retrieved resources" {
   }
   let stack = [contents.stringify()]
   let retrieve = @referencing.to_cached_resource(_ => stack.pop().unwrap())
-  let registry = @referencing.Registry::new(retrieve~)
+  let registry = @referencing.Registry(retrieve~)
   let expected = @referencing.Resource::from_contents(contents)
   let got = registry.get_or_retrieve("urn:example:schema")
   assert_true(got.value == expected)
@@ -25,7 +25,7 @@ test "custom loader" {
   let retrieve = @referencing.to_cached_resource(_ => stack.pop().unwrap(), loads=s => {
     @json.parse(s.rev())
   })
-  let registry = @referencing.Registry::new(retrieve~)
+  let registry = @referencing.Registry(retrieve~)
   let expected = @referencing.Resource::from_contents(contents)
   let got = registry.get_or_retrieve("urn:example:schema")
   assert_true(got.value == expected)
@@ -40,7 +40,7 @@ test "custom from_contents" {
   let retrieve = @referencing.to_cached_resource(_ => stack.pop().unwrap(), from_contents=c => {
     @referencing.draft202012().create_resource(c)
   })
-  let registry = @referencing.Registry::new(retrieve~)
+  let registry = @referencing.Registry(retrieve~)
   let expected = @referencing.draft202012().create_resource(contents)
   let got = registry.get_or_retrieve("urn:example:schema")
   assert_true(got.value == expected)
@@ -68,7 +68,7 @@ test "custom cache" {
     },
     cache=@referencing.lru_cache(maxsize=2),
   )
-  let registry = @referencing.Registry::new(retrieve~)
+  let registry = @referencing.Registry(retrieve~)
   for uri in ["urn:example:1", "urn:example:2", "urn:example:3"] {
     let got = registry.get_or_retrieve(uri)
     assert_true(got.value == resources[uri])

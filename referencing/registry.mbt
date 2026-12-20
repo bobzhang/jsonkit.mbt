@@ -43,7 +43,7 @@ struct Registry {
 /// already crawled (they are not walked for subresources); use
 /// `Registry::with_resources` to add resources which should be crawled.
 /// Without `retrieve`, unknown URIs raise `NoSuchResource`.
-pub fn Registry::new(
+pub fn Registry::Registry(
   resources~ : ArrayView[(String, Resource)] = [],
   anchors~ : ArrayView[((String, String), Anchor)] = [],
   retrieve? : (String) -> Resource raise,
@@ -355,7 +355,7 @@ pub fn Registry::combine(
 ///|
 /// Return a `Resolver` which resolves references against this registry.
 pub fn Registry::resolver(self : Registry, base_uri~ : String = "") -> Resolver {
-  Resolver::new(base_uri~, registry=self)
+  Resolver(base_uri~, registry=self)
 }
 
 ///|
@@ -366,7 +366,7 @@ pub fn Registry::resolver_with_root(
   resource : Resource,
 ) -> Resolver {
   let uri = resource.id().unwrap_or("")
-  Resolver::new(base_uri=uri, registry=self.with_resource(uri, resource))
+  Resolver(base_uri=uri, registry=self.with_resource(uri, resource))
 }
 
 ///|

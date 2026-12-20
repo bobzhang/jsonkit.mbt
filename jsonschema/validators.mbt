@@ -77,7 +77,7 @@ pub fn specifications_registry() -> @referencing.Registry {
           e => abort("cannot load \{pair.0}: \{e}")
         }
       })
-      let registry = @referencing.Registry::new().with_identified_resources(
+      let registry = @referencing.Registry().with_identified_resources(
         resources,
       ) catch {
         e => abort("cannot load the specifications: \{e}")
@@ -405,7 +405,7 @@ fn false_schema_error(
 /// `iter_errors`).
 pub fn Validator::iter_errors(self : Validator, instance : Json) -> Errors {
   let schema = self.schema
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     match schema {
       True => return true
       False => return yield_(false_schema_error(instance, schema))
@@ -445,7 +445,7 @@ pub fn Validator::descend(
   schema_path? : PathItem,
   resolver? : @referencing.Resolver,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     match schema {
       True => return true
       False =>

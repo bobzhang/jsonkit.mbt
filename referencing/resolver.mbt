@@ -36,7 +36,7 @@ struct Resolver {
 ///|
 /// Create a resolver (Python's `Resolver(base_uri=..., registry=...)`).
 /// Prefer `Registry::resolver`.
-pub fn Resolver::new(
+pub fn Resolver::Resolver(
   base_uri~ : String,
   registry~ : Registry,
   previous~ : @list.List[String] = @list.List([]),

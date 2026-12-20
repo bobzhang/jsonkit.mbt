@@ -19,7 +19,7 @@ test "schemas with explicit schema keywords are detected" {
     let contents : Json = { "$schema": uri }
     let resource = @referencing.Resource::from_contents(contents)
     assert_true(
-      resource == @referencing.Resource::new(contents, specification=expected),
+      resource == @referencing.Resource(contents, specification=expected),
     )
   }
 }
@@ -119,7 +119,7 @@ test "lookup trivial dynamic ref" {
   let one = @jsonschema.draft202012().create_resource({
     "$dynamicAnchor": "foo",
   })
-  let resolver = @referencing.Registry::new()
+  let resolver = @referencing.Registry()
     .with_resource("http://example.com", one)
     .resolver()
   let resolved = resolver.lookup("http://example.com#foo")
@@ -145,7 +145,7 @@ fn dynamic_root() -> Json {
 test "multiple lookup trivial dynamic ref" {
   let true_ = @jsonschema.draft202012().create_resource(true)
   let root = @jsonschema.draft202012().create_resource(dynamic_root())
-  let resolver = @referencing.Registry::new()
+  let resolver = @referencing.Registry()
     .with_resources([
       ("http://example.com", root),
       ("http://example.com/foo/", true_),
@@ -163,7 +163,7 @@ test "multiple lookup trivial dynamic ref" {
 test "multiple lookup dynamic ref to nondynamic ref" {
   let one = @jsonschema.draft202012().create_resource({ "$anchor": "fooAnchor" })
   let two = @jsonschema.draft202012().create_resource(dynamic_root())
-  let resolver = @referencing.Registry::new()
+  let resolver = @referencing.Registry()
     .with_resources([
       ("http://example.com", two),
       ("http://example.com/foo/", one),
@@ -182,7 +182,7 @@ test "lookup trivial recursive ref" {
   let one = @jsonschema.draft201909().create_resource({
     "$recursiveAnchor": true,
   })
-  let resolver = @referencing.Registry::new()
+  let resolver = @referencing.Registry()
     .with_resource("http://example.com", one)
     .resolver()
   let first = resolver.lookup("http://example.com")
@@ -193,9 +193,7 @@ test "lookup trivial recursive ref" {
 ///|
 test "lookup recursive ref to bool" {
   let true_ = @jsonschema.draft201909().create_resource(true)
-  let registry = @referencing.Registry::new(resources=[
-    ("http://example.com", true_),
-  ])
+  let registry = @referencing.Registry(resources=[("http://example.com", true_)])
   let resolved = @jsonschema.lookup_recursive_ref(
     registry.resolver(base_uri="http://example.com"),
   )
@@ -224,7 +222,7 @@ fn recursive_root() -> Json {
 test "multiple lookup recursive ref to bool" {
   let true_ = @jsonschema.draft201909().create_resource(true)
   let root = @jsonschema.draft201909().create_resource(recursive_root())
-  let resolver = @referencing.Registry::new()
+  let resolver = @referencing.Registry()
     .with_resources([
       ("http://example.com", root),
       ("http://example.com/foo/", true_),
@@ -247,7 +245,7 @@ test "multiple lookup recursive ref with nonrecursive ref" {
   let three = @jsonschema.draft201909().create_resource({
     "$recursiveAnchor": false,
   })
-  let resolver = @referencing.Registry::new()
+  let resolver = @referencing.Registry()
     .with_resources([
       ("http://example.com", three),
       ("http://example.com/foo/", two),
@@ -263,7 +261,7 @@ test "multiple lookup recursive ref with nonrecursive ref" {
 
 ///|
 test "empty registry" {
-  assert_true(@jsonschema.empty_registry == @referencing.Registry::new())
+  assert_true(@jsonschema.empty_registry == @referencing.Registry())
 }
 
 // Beyond upstream's tests: draft-specific rules mirrored from upstream.

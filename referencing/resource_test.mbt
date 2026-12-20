@@ -8,7 +8,7 @@ test "from_contents from json schema" {
   let resource = @referencing.Resource::from_contents(schema)
   assert_true(
     resource ==
-    @referencing.Resource::new(schema, specification=@referencing.draft202012()),
+    @referencing.Resource(schema, specification=@referencing.draft202012()),
   )
 }
 
@@ -45,7 +45,7 @@ test "from_contents unneeded default" {
   )
   assert_true(
     resource ==
-    @referencing.Resource::new(schema, specification=@referencing.draft202012()),
+    @referencing.Resource(schema, specification=@referencing.draft202012()),
   )
 }
 
@@ -56,20 +56,20 @@ test "non mapping from_contents" {
     default_specification=id_and_children,
   )
   assert_true(
-    resource == @referencing.Resource::new(true, specification=id_and_children),
+    resource == @referencing.Resource(true, specification=id_and_children),
   )
 }
 
 ///|
 test "id delegates to specification" {
-  let specification = @referencing.Specification::new(
+  let specification = @referencing.Specification(
     name="",
     id_of=_ => Some("urn:fixedID"),
     subresources_of=_ => [],
     anchors_in=(_, _) => [],
     maybe_in_subresource=(_, resolver, _) => resolver,
   )
-  let resource = @referencing.Resource::new({ "foo": "baz" }, specification~)
+  let resource = @referencing.Resource({ "foo": "baz" }, specification~)
   assert_eq(resource.id(), Some("urn:fixedID"))
 }
 
@@ -109,15 +109,15 @@ test "anchors delegates to specification" {
   assert_true(
     resource.anchors() ==
     [
-      @referencing.Anchor::new(
+      @referencing.Anchor(
         name="foo",
         resource=id_and_children.create_resource({}),
       ),
-      @referencing.Anchor::new(
+      @referencing.Anchor(
         name="bar",
         resource=id_and_children.create_resource(1),
       ),
-      @referencing.Anchor::new(
+      @referencing.Anchor(
         name="baz",
         resource=id_and_children.create_resource(""),
       ),
@@ -128,14 +128,14 @@ test "anchors delegates to specification" {
 ///|
 test "pointer to mapping" {
   let resource = opaque_resource({ "foo": "baz" })
-  let resolver = @referencing.Registry::new().resolver()
+  let resolver = @referencing.Registry().resolver()
   json_inspect(resource.pointer("/foo", resolver).contents, content="baz")
 }
 
 ///|
 test "pointer to array" {
   let resource = opaque_resource({ "foo": { "bar": [3] } })
-  let resolver = @referencing.Registry::new().resolver()
+  let resolver = @referencing.Registry().resolver()
   json_inspect(resource.pointer("/foo/bar/0", resolver).contents, content=3)
 }
 
@@ -143,7 +143,7 @@ test "pointer to array" {
 test "root pointer" {
   let contents : Json = { "foo": "baz" }
   let resource = opaque_resource(contents)
-  let resolver = @referencing.Registry::new().resolver()
+  let resolver = @referencing.Registry().resolver()
   assert_true(resource.pointer("", resolver).contents == contents)
 }
 
@@ -152,7 +152,7 @@ test "opaque" {
   let contents : Json = { "foo": "bar" }
   assert_true(
     opaque_resource(contents) ==
-    @referencing.Resource::new(
+    @referencing.Resource(
       contents,
       specification=@referencing.opaque_specification,
     ),
@@ -183,7 +183,7 @@ test "pointer escapes, percent-decoding and Python-style indices" {
     "s": "héllo",
     "": { "": 6 },
   })
-  let resolver = @referencing.Registry::new().resolver()
+  let resolver = @referencing.Registry().resolver()
   let at = (p : String) => resource.pointer(p, resolver).contents
   json_inspect(at("/a~1b"), content=1)
   json_inspect(at("/m~0n"), content=2)
@@ -219,7 +219,7 @@ test "pointer array indices follow Python int() (generated with CPython 3.13)" {
   let resource = opaque_resource(
     Json::array(Array::makei(20, i => Json::number(i.to_double()))),
   )
-  let resolver = @referencing.Registry::new().resolver()
+  let resolver = @referencing.Registry().resolver()
   let cases : Array[(String, Int32?)] = [
     ("0", Some(0)),
     ("19", Some(19)),
@@ -273,7 +273,7 @@ test "pointer array indices follow Python int() (generated with CPython 3.13)" {
 
 ///|
 test "pointer: percent-encoded NBSP before an index (Codex review)" {
-  let resolver = @referencing.Registry::new().resolver_with_root(
+  let resolver = @referencing.Registry().resolver_with_root(
     opaque_resource(["hit"]),
   )
   json_inspect(resolver.lookup("#/%C2%A00").contents, content="hit")

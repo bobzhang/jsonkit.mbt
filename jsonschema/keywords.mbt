@@ -25,7 +25,7 @@ fn kw_pattern_properties(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if !validator.is_type(instance, "object") {
       return true
     }
@@ -54,7 +54,7 @@ fn kw_property_names(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if !validator.is_type(instance, "object") {
       return true
     }
@@ -74,7 +74,7 @@ fn kw_additional_properties(
   instance : Json,
   schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Object(obj) && validator.is_type(instance, "object") else {
       return true
     }
@@ -125,7 +125,7 @@ fn kw_items(
   instance : Json,
   schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Array(xs) && validator.is_type(instance, "array") else {
       return true
     }
@@ -167,7 +167,7 @@ fn kw_const(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if !equal(instance, const_) {
       return yield_(err("\{r(const_)} was expected"))
     }
@@ -182,7 +182,7 @@ fn kw_contains(
   instance : Json,
   schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Array(xs) && validator.is_type(instance, "array") else {
       return true
     }
@@ -232,7 +232,7 @@ fn kw_exclusive_minimum(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if !validator.is_type(instance, "number") {
       return true
     }
@@ -254,7 +254,7 @@ fn kw_exclusive_maximum(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if !validator.is_type(instance, "number") {
       return true
     }
@@ -276,7 +276,7 @@ fn kw_minimum(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if !validator.is_type(instance, "number") {
       return true
     }
@@ -296,7 +296,7 @@ fn kw_maximum(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if !validator.is_type(instance, "number") {
       return true
     }
@@ -316,7 +316,7 @@ fn kw_multiple_of(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if !validator.is_type(instance, "number") {
       return true
     }
@@ -337,7 +337,7 @@ fn kw_min_items(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if validator.is_type(instance, "array") &&
       py_lt(int_json(py_len(instance)), mi) {
       let message = if @pycompat.numbers_equal(mi, int_json(1)) {
@@ -358,7 +358,7 @@ fn kw_max_items(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if validator.is_type(instance, "array") &&
       py_gt(int_json(py_len(instance)), mi) {
       let message = if @pycompat.numbers_equal(mi, int_json(0)) {
@@ -379,7 +379,7 @@ fn kw_unique_items(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if truthy(ui) &&
       validator.is_type(instance, "array") &&
       instance is Array(xs) &&
@@ -397,7 +397,7 @@ fn kw_pattern(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if validator.is_type(instance, "string") && instance is String(s) {
       guard patrn is String(p) else {
         raise PythonError(
@@ -419,7 +419,7 @@ fn kw_format(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard validator.format_checker is Some(checker) && format is String(f) else {
       return true
     }
@@ -439,7 +439,7 @@ fn kw_min_length(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if validator.is_type(instance, "string") &&
       py_lt(int_json(py_len(instance)), ml) {
       let message = if @pycompat.numbers_equal(ml, int_json(1)) {
@@ -460,7 +460,7 @@ fn kw_max_length(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if validator.is_type(instance, "string") &&
       py_gt(int_json(py_len(instance)), ml) {
       let message = if @pycompat.numbers_equal(ml, int_json(0)) {
@@ -481,7 +481,7 @@ fn kw_dependent_required(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Object(obj) && validator.is_type(instance, "object") else {
       return true
     }
@@ -513,7 +513,7 @@ fn kw_dependent_schemas(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Object(obj) && validator.is_type(instance, "object") else {
       return true
     }
@@ -539,7 +539,7 @@ fn kw_enum(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if py_iter(enums).iter().all(each => !equal(each, instance)) {
       return yield_(err("\{r(instance)} is not one of \{r(enums)}"))
     }
@@ -554,7 +554,7 @@ fn kw_ref(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard ref_ is String(s) else {
       raise PythonError("TypeError: $ref must be a string")
     }
@@ -569,7 +569,7 @@ fn kw_dynamic_ref(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard dynamic_ref is String(s) else {
       raise PythonError("TypeError: $dynamicRef must be a string")
     }
@@ -584,7 +584,7 @@ fn kw_type(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     let types = ensure_list(types)
     for t in types {
       guard t is String(name) else {
@@ -606,7 +606,7 @@ fn kw_properties(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Object(obj) && validator.is_type(instance, "object") else {
       return true
     }
@@ -637,7 +637,7 @@ fn kw_required(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Object(obj) && validator.is_type(instance, "object") else {
       return true
     }
@@ -663,7 +663,7 @@ fn kw_min_properties(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if validator.is_type(instance, "object") &&
       py_lt(int_json(py_len(instance)), mp) {
       let message = if @pycompat.numbers_equal(mp, int_json(1)) {
@@ -684,7 +684,7 @@ fn kw_max_properties(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if !validator.is_type(instance, "object") {
       return true
     }
@@ -708,7 +708,7 @@ fn kw_all_of(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     for index, subschema in py_iter(all_of) {
       if !validator
         .descend(instance, subschema, schema_path=Index(index))
@@ -727,7 +727,7 @@ fn kw_any_of(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     let all_errors = []
     for index, subschema in py_iter(any_of) {
       let errs = validator
@@ -754,7 +754,7 @@ fn kw_one_of(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     let subschemas = py_iter(one_of)
     let all_errors = []
     let mut first_valid : (Int32, Json)? = None
@@ -799,7 +799,7 @@ fn kw_not(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if validator.evolve(schema=not_schema).is_valid(instance) {
       return yield_(
         err("\{r(instance)} should not be valid under \{r(not_schema)}"),
@@ -816,7 +816,7 @@ fn kw_if(
   instance : Json,
   schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if validator.evolve(schema=if_schema).is_valid(instance) {
       if get_key(schema, "then") is Some(then) {
         return validator
@@ -839,7 +839,7 @@ fn kw_unevaluated_items(
   instance : Json,
   schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Array(xs) && validator.is_type(instance, "array") else {
       return true
     }
@@ -869,7 +869,7 @@ fn kw_unevaluated_properties(
   instance : Json,
   schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Object(obj) && validator.is_type(instance, "object") else {
       return true
     }
@@ -935,7 +935,7 @@ fn kw_prefix_items(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Array(xs) && validator.is_type(instance, "array") else {
       return true
     }

@@ -46,7 +46,7 @@ fn remotes_for(version : String) -> @referencing.Registry raise {
     }
     contents.push(("http://localhost:1234/\{relative}", schema))
   }
-  let registry = @referencing.Registry::new().with_contents(
+  let registry = @referencing.Registry().with_contents(
     contents,
     default_specification=specification,
   )

@@ -14,10 +14,10 @@ test "search: can provide dict cls" {
 
 ///|
 test "search: can provide custom functions" {
-  let custom_functions = @jmespath.Functions::new()
+  let custom_functions = @jmespath.Functions()
   custom_functions.register_function(
     "custom_add",
-    [@jmespath.ArgSpec::new(["number"]), @jmespath.ArgSpec::new(["number"])],
+    [@jmespath.ArgSpec(["number"]), @jmespath.ArgSpec(["number"])],
     args => {
       guard args is [Data(Number(x, ..)), Data(Number(y, ..))] else {
         Json::null()
@@ -27,7 +27,7 @@ test "search: can provide custom functions" {
   )
   custom_functions.register_function(
     "my_subtract",
-    [@jmespath.ArgSpec::new(["number"]), @jmespath.ArgSpec::new(["number"])],
+    [@jmespath.ArgSpec(["number"]), @jmespath.ArgSpec(["number"])],
     args => {
       guard args is [Data(Number(x, ..)), Data(Number(y, ..))] else {
         Json::null()
@@ -35,7 +35,7 @@ test "search: can provide custom functions" {
       Json::number(x - y)
     },
   )
-  let options = @jmespath.Options::new(custom_functions~)
+  let options = @jmespath.Options(custom_functions~)
   json_inspect(
     @jmespath.search("custom_add(`1`, `2`)", {}, options~),
     content=3,

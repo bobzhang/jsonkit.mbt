@@ -4,24 +4,24 @@
 test "with_resource" {
   let resource = opaque_resource({ "foo": "bar" })
   let uri = "urn:example"
-  let registry = @referencing.Registry::new().with_resource(uri, resource)
+  let registry = @referencing.Registry().with_resource(uri, resource)
   assert_true(physical_equal(registry.at(uri), resource))
 }
 
 ///|
 test "with_resources" {
   let one = opaque_resource({})
-  let two = @referencing.Resource::new(
+  let two = @referencing.Resource(
     { "foo": "bar" },
     specification=id_and_children,
   )
-  let registry = @referencing.Registry::new().with_resources([
+  let registry = @referencing.Registry().with_resources([
     ("http://example.com/1", one),
     ("http://example.com/foo/bar", two),
   ])
   assert_true(
     registry ==
-    @referencing.Registry::new()
+    @referencing.Registry()
     .with_resource("http://example.com/1", one)
     .with_resource("http://example.com/foo/bar", two),
   )
@@ -31,10 +31,8 @@ test "with_resources" {
 test "matmul resource" {
   let uri = "urn:example:resource"
   let resource = id_and_children.create_resource({ "ID": uri, "foo": 12 })
-  let registry = @referencing.Registry::new().with_identified_resource(resource)
-  assert_true(
-    registry == @referencing.Registry::new().with_resource(uri, resource),
-  )
+  let registry = @referencing.Registry().with_identified_resource(resource)
+  assert_true(registry == @referencing.Registry().with_resource(uri, resource))
 }
 
 ///|
@@ -43,19 +41,17 @@ test "matmul many resources" {
   let one = id_and_children.create_resource({ "ID": one_uri, "foo": 12 })
   let two_uri = "urn:example:two"
   let two = id_and_children.create_resource({ "ID": two_uri, "foo": 12 })
-  let registry = @referencing.Registry::new().with_identified_resources([
-    one, two,
-  ])
+  let registry = @referencing.Registry().with_identified_resources([one, two])
   assert_true(
     registry ==
-    @referencing.Registry::new().with_resources([(one_uri, one), (two_uri, two)]),
+    @referencing.Registry().with_resources([(one_uri, one), (two_uri, two)]),
   )
 }
 
 ///|
 test "matmul resource without id" {
   let resource = opaque_resource({ "foo": "bar" })
-  try @referencing.Registry::new().with_identified_resource(resource) catch {
+  try @referencing.Registry().with_identified_resource(resource) catch {
     error => assert_true(error == NoInternalID(resource~))
   } noraise {
     _ => fail("expected NoInternalID")
@@ -68,8 +64,8 @@ test "with_contents from json schema" {
   let schema : Json = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
   }
-  let registry = @referencing.Registry::new().with_contents([(uri, schema)])
-  let expected = @referencing.Resource::new(
+  let registry = @referencing.Registry().with_contents([(uri, schema)])
+  let expected = @referencing.Resource(
     schema,
     specification=@referencing.draft202012(),
   )
@@ -79,7 +75,7 @@ test "with_contents from json schema" {
 ///|
 test "with_contents and default specification" {
   let uri = "urn:example"
-  let registry = @referencing.Registry::new().with_contents(
+  let registry = @referencing.Registry().with_contents(
     [(uri, { "foo": "bar" })],
     default_specification=@referencing.opaque_specification,
   )
@@ -88,7 +84,7 @@ test "with_contents and default specification" {
 
 ///|
 fn numbered_registry(total : Int32) -> @referencing.Registry raise {
-  @referencing.Registry::new().with_contents(
+  @referencing.Registry().with_contents(
     Array::makei(total, i => (i.to_string(), ({ "foo": "bar" } : Json))),
     default_specification=@referencing.opaque_specification,
   )
@@ -97,7 +93,7 @@ fn numbered_registry(total : Int32) -> @referencing.Registry raise {
 ///|
 test "len / bool / iter" {
   inspect(numbered_registry(5).length(), content="5")
-  assert_true(@referencing.Registry::new().is_empty())
+  assert_true(@referencing.Registry().is_empty())
   assert_false(numbered_registry(3).is_empty())
   let keys = numbered_registry(8).iter().to_array()
   keys.sort()
@@ -113,7 +109,7 @@ test "len / bool / iter" {
 test "crawl still has top level resource" {
   let resource = opaque_resource({ "foo": "bar" })
   let uri = "urn:example"
-  let registry = @referencing.Registry::new(resources=[(uri, resource)]).crawl()
+  let registry = @referencing.Registry(resources=[(uri, resource)]).crawl()
   assert_true(physical_equal(registry.at(uri), resource))
 }
 
@@ -124,7 +120,7 @@ test "crawl finds a subresource" {
     "ID": "urn:root",
     "children": [{ "ID": child_id, "foo": 12 }],
   })
-  let registry = @referencing.Registry::new().with_identified_resource(root)
+  let registry = @referencing.Registry().with_identified_resource(root)
   try registry.at(child_id) catch {
     NoSuchResource(..) => ()
     _ => fail("expected NoSuchResource")
@@ -141,10 +137,10 @@ test "crawl finds anchors with id" {
     "ID": "urn:bar",
     "anchors": { "foo": 12 },
   })
-  let registry = @referencing.Registry::new().with_identified_resource(resource)
+  let registry = @referencing.Registry().with_identified_resource(resource)
   assert_true(
     registry.crawl().anchor(resource.id().unwrap(), "foo").value ==
-    @referencing.Anchor::new(
+    @referencing.Anchor(
       name="foo",
       resource=id_and_children.create_resource(12),
     ),
@@ -154,12 +150,10 @@ test "crawl finds anchors with id" {
 ///|
 test "crawl finds anchors no id" {
   let resource = id_and_children.create_resource({ "anchors": { "foo": 12 } })
-  let registry = @referencing.Registry::new().with_resource(
-    "urn:root", resource,
-  )
+  let registry = @referencing.Registry().with_resource("urn:root", resource)
   assert_true(
     registry.crawl().anchor("urn:root", "foo").value ==
-    @referencing.Anchor::new(
+    @referencing.Anchor(
       name="foo",
       resource=id_and_children.create_resource(12),
     ),
@@ -170,7 +164,7 @@ test "crawl finds anchors no id" {
 test "contents" {
   let resource = opaque_resource({ "foo": "bar" })
   let uri = "urn:example"
-  let registry = @referencing.Registry::new().with_resource(uri, resource)
+  let registry = @referencing.Registry().with_resource(uri, resource)
   json_inspect(registry.contents(uri), content={ "foo": "bar" })
 }
 
@@ -178,7 +172,7 @@ test "contents" {
 test "getitem / contents strip empty fragments" {
   let uri = "http://example.com/"
   let resource = id_and_children.create_resource({ "ID": uri + "#" })
-  let registry = @referencing.Registry::new().with_identified_resource(resource)
+  let registry = @referencing.Registry().with_identified_resource(resource)
   assert_true(registry.at(uri) == registry.at(uri + "#"))
   assert_true(registry.at(uri) == resource)
   assert_true(registry.contents(uri) == registry.contents(uri + "#"))
@@ -187,7 +181,7 @@ test "getitem / contents strip empty fragments" {
 
 ///|
 test "contents nonexistent resource" {
-  try @referencing.Registry::new().contents("urn:example") catch {
+  try @referencing.Registry().contents("urn:example") catch {
     error => {
       assert_true(error == NoSuchResource(reference="urn:example"))
       inspect(error, content="'urn:example'")
@@ -200,13 +194,11 @@ test "contents nonexistent resource" {
 ///|
 test "crawled anchor" {
   let resource = id_and_children.create_resource({ "anchors": { "foo": "bar" } })
-  let registry = @referencing.Registry::new().with_resource(
-    "urn:example", resource,
-  )
+  let registry = @referencing.Registry().with_resource("urn:example", resource)
   let retrieved = registry.anchor("urn:example", "foo")
   assert_true(
     retrieved.value ==
-    @referencing.Anchor::new(
+    @referencing.Anchor(
       name="foo",
       resource=id_and_children.create_resource("bar"),
     ),
@@ -216,7 +208,7 @@ test "crawled anchor" {
 
 ///|
 test "anchor in nonexistent resource" {
-  try @referencing.Registry::new().anchor("urn:example", "foo") catch {
+  try @referencing.Registry().anchor("urn:example", "foo") catch {
     @referencing.NoSuchResource(reference~) =>
       assert_eq(reference, "urn:example")
     _ => fail("expected NoSuchResource")
@@ -229,13 +221,13 @@ test "anchor in nonexistent resource" {
 test "init" {
   let one = opaque_resource({})
   let two = id_and_children.create_resource({ "foo": "bar" })
-  let registry = @referencing.Registry::new(resources=[
+  let registry = @referencing.Registry(resources=[
     ("http://example.com/1", one),
     ("http://example.com/foo/bar", two),
   ])
   assert_true(
     registry ==
-    @referencing.Registry::new()
+    @referencing.Registry()
     .with_resources([
       ("http://example.com/1", one),
       ("http://example.com/foo/bar", two),
@@ -248,12 +240,12 @@ test "init" {
 test "dict conversion" {
   let one = opaque_resource({})
   let two = id_and_children.create_resource({ "foo": "bar" })
-  let registry = @referencing.Registry::new(resources=[
-    ("http://example.com/1", one),
-  ]).with_resource("http://example.com/foo/bar", two)
+  let registry = @referencing.Registry(resources=[("http://example.com/1", one)]).with_resource(
+    "http://example.com/foo/bar", two,
+  )
   assert_true(
     registry.crawl() ==
-    @referencing.Registry::new()
+    @referencing.Registry()
     .with_resources([
       ("http://example.com/1", one),
       ("http://example.com/foo/bar", two),
@@ -264,7 +256,7 @@ test "dict conversion" {
 
 ///|
 test "no such resource" {
-  try @referencing.Registry::new().at("urn:bigboom") catch {
+  try @referencing.Registry().at("urn:bigboom") catch {
     error => assert_true(error == NoSuchResource(reference="urn:bigboom"))
   } noraise {
     _ => fail("expected NoSuchResource")
@@ -277,20 +269,18 @@ test "combine" {
   let two = id_and_children.create_resource({ "foo": "bar" })
   let three = id_and_children.create_resource({ "baz": "quux" })
   let four = id_and_children.create_resource({ "anchors": { "foo": 12 } })
-  let first = @referencing.Registry::new(resources=[
-    ("http://example.com/1", one),
-  ])
-  let second = @referencing.Registry::new().with_resource(
+  let first = @referencing.Registry(resources=[("http://example.com/1", one)])
+  let second = @referencing.Registry().with_resource(
     "http://example.com/foo/bar", two,
   )
-  let third = @referencing.Registry::new(resources=[
+  let third = @referencing.Registry(resources=[
     ("http://example.com/1", one),
     ("http://example.com/baz", three),
   ])
-  let fourth = @referencing.Registry::new()
+  let fourth = @referencing.Registry()
     .with_resource("http://example.com/foo/quux", four)
     .crawl()
-  let expected = @referencing.Registry::new(
+  let expected = @referencing.Registry(
     resources=[
       ("http://example.com/1", one),
       ("http://example.com/baz", three),
@@ -299,7 +289,7 @@ test "combine" {
     anchors=[
       (
         ("http://example.com/foo/quux", "foo"),
-        @referencing.Anchor::new(
+        @referencing.Anchor(
           name="foo",
           resource=id_and_children.create_resource(12),
         ),
@@ -311,7 +301,7 @@ test "combine" {
 
 ///|
 test "combine self" {
-  let registry = @referencing.Registry::new(resources=[
+  let registry = @referencing.Registry(resources=[
     ("urn:foo", opaque_resource("bar")),
   ])
   assert_true(physical_equal(registry.combine([registry]), registry))
@@ -322,17 +312,15 @@ test "combine with uncrawled resources" {
   let one = opaque_resource({})
   let two = id_and_children.create_resource({ "foo": "bar" })
   let three = id_and_children.create_resource({ "baz": "quux" })
-  let first = @referencing.Registry::new().with_resource(
-    "http://example.com/1", one,
-  )
-  let second = @referencing.Registry::new().with_resource(
+  let first = @referencing.Registry().with_resource("http://example.com/1", one)
+  let second = @referencing.Registry().with_resource(
     "http://example.com/foo/bar", two,
   )
-  let third = @referencing.Registry::new(resources=[
+  let third = @referencing.Registry(resources=[
     ("http://example.com/1", one),
     ("http://example.com/baz", three),
   ])
-  let expected = @referencing.Registry::new(resources=[
+  let expected = @referencing.Registry(resources=[
     ("http://example.com/1", one),
     ("http://example.com/foo/bar", two),
     ("http://example.com/baz", three),
@@ -350,16 +338,14 @@ test "combine with single retrieve" {
   let retrieve : (String) -> @referencing.Resource raise = _ => {
     opaque_resource(null)
   }
-  let first = @referencing.Registry::new().with_resource(
-    "http://example.com/1", one,
-  )
-  let second = @referencing.Registry::new(retrieve~).with_resource(
+  let first = @referencing.Registry().with_resource("http://example.com/1", one)
+  let second = @referencing.Registry(retrieve~).with_resource(
     "http://example.com/2", two,
   )
-  let third = @referencing.Registry::new().with_resource(
+  let third = @referencing.Registry().with_resource(
     "http://example.com/3", three,
   )
-  let expected = @referencing.Registry::new(retrieve~).with_resources([
+  let expected = @referencing.Registry(retrieve~).with_resources([
     ("http://example.com/1", one),
     ("http://example.com/2", two),
     ("http://example.com/3", three),
@@ -376,16 +362,16 @@ test "combine with common retrieve" {
   let retrieve : (String) -> @referencing.Resource raise = _ => {
     opaque_resource(null)
   }
-  let first = @referencing.Registry::new(retrieve~).with_resource(
+  let first = @referencing.Registry(retrieve~).with_resource(
     "http://example.com/1", one,
   )
-  let second = @referencing.Registry::new(retrieve~).with_resource(
+  let second = @referencing.Registry(retrieve~).with_resource(
     "http://example.com/2", two,
   )
-  let third = @referencing.Registry::new(retrieve~).with_resource(
+  let third = @referencing.Registry(retrieve~).with_resource(
     "http://example.com/3", three,
   )
-  let expected = @referencing.Registry::new(retrieve~).with_resources([
+  let expected = @referencing.Registry(retrieve~).with_resources([
     ("http://example.com/1", one),
     ("http://example.com/2", two),
     ("http://example.com/3", three),
@@ -405,13 +391,13 @@ test "combine conflicting retrieve" {
   let bar_retrieve : (String) -> @referencing.Resource raise = _ => {
     opaque_resource(true)
   }
-  let first = @referencing.Registry::new(retrieve=foo_retrieve).with_resource(
+  let first = @referencing.Registry(retrieve=foo_retrieve).with_resource(
     "http://example.com/1", one,
   )
-  let second = @referencing.Registry::new().with_resource(
+  let second = @referencing.Registry().with_resource(
     "http://example.com/2", two,
   )
-  let third = @referencing.Registry::new(retrieve=bar_retrieve).with_resource(
+  let third = @referencing.Registry(retrieve=bar_retrieve).with_resource(
     "http://example.com/3", three,
   )
   try first.combine([second, third]) catch {
@@ -429,13 +415,13 @@ test "combine conflicting retrieve" {
 test "remove" {
   let one = opaque_resource({})
   let two = id_and_children.create_resource({ "foo": "bar" })
-  let registry = @referencing.Registry::new(resources=[
+  let registry = @referencing.Registry(resources=[
     ("urn:foo", one),
     ("urn:bar", two),
   ])
   assert_true(
     registry.remove("urn:foo") ==
-    @referencing.Registry::new(resources=[("urn:bar", two)]),
+    @referencing.Registry(resources=[("urn:bar", two)]),
   )
 }
 
@@ -443,13 +429,13 @@ test "remove" {
 test "remove uncrawled" {
   let one = opaque_resource({})
   let two = id_and_children.create_resource({ "foo": "bar" })
-  let registry = @referencing.Registry::new().with_resources([
+  let registry = @referencing.Registry().with_resources([
     ("urn:foo", one),
     ("urn:bar", two),
   ])
   assert_true(
     registry.remove("urn:foo") ==
-    @referencing.Registry::new().with_resource("urn:bar", two),
+    @referencing.Registry().with_resource("urn:bar", two),
   )
 }
 
@@ -457,18 +443,18 @@ test "remove uncrawled" {
 test "remove with anchors" {
   let one = opaque_resource({})
   let two = id_and_children.create_resource({ "anchors": { "foo": "bar" } })
-  let registry = @referencing.Registry::new()
+  let registry = @referencing.Registry()
     .with_resources([("urn:foo", one), ("urn:bar", two)])
     .crawl()
   assert_true(
     registry.remove("urn:bar") ==
-    @referencing.Registry::new().with_resource("urn:foo", one).crawl(),
+    @referencing.Registry().with_resource("urn:foo", one).crawl(),
   )
 }
 
 ///|
 test "remove nonexistent uri" {
-  try @referencing.Registry::new().remove("urn:doesNotExist") catch {
+  try @referencing.Registry().remove("urn:doesNotExist") catch {
     error => assert_true(error == NoSuchResource(reference="urn:doesNotExist"))
   } noraise {
     _ => fail("expected NoSuchResource")
@@ -478,7 +464,7 @@ test "remove nonexistent uri" {
 ///|
 test "retrieve" {
   let foo = opaque_resource({ "foo": "bar" })
-  let registry = @referencing.Registry::new(retrieve=_ => foo)
+  let registry = @referencing.Registry(retrieve=_ => foo)
   assert_true(registry.get_or_retrieve("urn:example").value == foo)
 }
 
@@ -490,7 +476,7 @@ suberror OhNo {
 ///|
 test "retrieve arbitrary exception" {
   let foo = opaque_resource({ "foo": "bar" })
-  let registry = @referencing.Registry::new(retrieve=uri => {
+  let registry = @referencing.Registry(retrieve=uri => {
     if uri == "urn:succeed" {
       return foo
     }
@@ -511,7 +497,7 @@ test "retrieve arbitrary exception" {
 ///|
 test "retrieve no such resource" {
   let foo = opaque_resource({ "foo": "bar" })
-  let registry = @referencing.Registry::new(retrieve=uri => {
+  let registry = @referencing.Registry(retrieve=uri => {
     if uri == "urn:succeed" {
       return foo
     }
@@ -528,7 +514,7 @@ test "retrieve no such resource" {
 
 ///|
 test "retrieve cannot determine specification" {
-  let registry = @referencing.Registry::new(retrieve=_ => {
+  let registry = @referencing.Registry(retrieve=_ => {
     @referencing.Resource::from_contents({})
   })
   try registry.get_or_retrieve("urn:uhoh") catch {
@@ -542,7 +528,7 @@ test "retrieve cannot determine specification" {
 ///|
 test "retrieve already available resource" {
   let foo = opaque_resource({ "foo": "bar" })
-  let registry = @referencing.Registry::new(
+  let registry = @referencing.Registry(
     resources=[("urn:example", foo)],
     retrieve=blow_up,
   )
@@ -554,7 +540,7 @@ test "retrieve already available resource" {
 test "retrieve first checks crawlable resource" {
   let child = id_and_children.create_resource({ "ID": "urn:child", "foo": 12 })
   let root = id_and_children.create_resource({ "children": [child.contents] })
-  let registry = @referencing.Registry::new(retrieve=blow_up).with_resource(
+  let registry = @referencing.Registry(retrieve=blow_up).with_resource(
     "urn:root", root,
   )
   assert_true(registry.crawl().at("urn:child") == child)
@@ -563,9 +549,7 @@ test "retrieve first checks crawlable resource" {
 ///|
 test "resolver" {
   let one = opaque_resource({})
-  let registry = @referencing.Registry::new(resources=[
-    ("http://example.com", one),
-  ])
+  let registry = @referencing.Registry(resources=[("http://example.com", one)])
   let resolver = registry.resolver(base_uri="http://example.com")
   json_inspect(resolver.lookup("#").contents, content={})
 }
@@ -573,7 +557,7 @@ test "resolver" {
 ///|
 test "resolver with root identified" {
   let root = id_and_children.create_resource({ "ID": "http://example.com" })
-  let resolver = @referencing.Registry::new().resolver_with_root(root)
+  let resolver = @referencing.Registry().resolver_with_root(root)
   assert_true(resolver.lookup("http://example.com").contents == root.contents)
   assert_true(resolver.lookup("#").contents == root.contents)
 }
@@ -581,7 +565,7 @@ test "resolver with root identified" {
 ///|
 test "resolver with root unidentified" {
   let root = opaque_resource({})
-  let resolver = @referencing.Registry::new().resolver_with_root(root)
+  let resolver = @referencing.Registry().resolver_with_root(root)
   assert_true(resolver.lookup("#").contents == root.contents)
 }
 
@@ -589,7 +573,7 @@ test "resolver with root unidentified" {
 test "repr" {
   let one = opaque_resource({})
   let two = id_and_children.create_resource({ "foo": "bar" })
-  let registry = @referencing.Registry::new().with_resources([
+  let registry = @referencing.Registry().with_resources([
     ("http://example.com/1", one),
     ("http://example.com/foo/bar", two),
   ])
@@ -601,9 +585,7 @@ test "repr" {
 test "repr mixed crawled" {
   let one = opaque_resource({})
   let two = id_and_children.create_resource({ "foo": "bar" })
-  let registry = @referencing.Registry::new(resources=[
-      ("http://example.com/1", one),
-    ])
+  let registry = @referencing.Registry(resources=[("http://example.com/1", one)])
     .crawl()
     .with_resource("http://example.com/foo/bar", two)
   inspect(registry, content="<Registry (2 resources, 1 uncrawled)>")
@@ -611,7 +593,7 @@ test "repr mixed crawled" {
 
 ///|
 test "repr one resource" {
-  let registry = @referencing.Registry::new().with_resource(
+  let registry = @referencing.Registry().with_resource(
     "http://example.com/1",
     opaque_resource({}),
   )
@@ -620,5 +602,5 @@ test "repr one resource" {
 
 ///|
 test "repr empty" {
-  inspect(@referencing.Registry::new(), content="<Registry (0 resources)>")
+  inspect(@referencing.Registry(), content="<Registry (0 resources)>")
 }

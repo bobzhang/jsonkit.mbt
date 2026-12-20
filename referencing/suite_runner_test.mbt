@@ -73,7 +73,7 @@ fn run_suite_file(
   guard loaded.get("registry") is Some(Object(resources)) else {
     fail("malformed suite registry")
   }
-  let registry = @referencing.Registry::new().with_resources(
+  let registry = @referencing.Registry().with_resources(
     resources
     .iter()
     .map(pair => (pair.0, specification.create_resource(pair.1)))
