@@ -272,7 +272,7 @@ pub fn text_dedent(text : String) -> String {
   for line in lines {
     // _leading_whitespace_re: (^[ \t]*)(?:[^ \t\n])
     let mut k = 0
-    while k < line.length() && line.code_unit_at(k) is (' ' | '\t') {
+    while k < line.length() && line[k] is (' ' | '\t') {
       k += 1
     }
     if k == line.length() {
@@ -288,9 +288,7 @@ pub fn text_dedent(text : String) -> String {
           margin = Some(ind)
         } else {
           let mut i = 0
-          while i < m.length() &&
-                i < ind.length() &&
-                m.code_unit_at(i) == ind.code_unit_at(i) {
+          while i < m.length() && i < ind.length() && m[i] == ind[i] {
             i += 1
           }
           margin = Some(m.unsafe_substring(start=0, end=i))

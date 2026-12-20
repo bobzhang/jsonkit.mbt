@@ -88,14 +88,14 @@ fn shortest_digits(d : Double) -> (String, Int32) {
   let mut decpt = int_part.length() + exp
   // strip leading zeros
   let mut lead = 0
-  while lead < digits.length() - 1 && digits.code_unit_at(lead) == '0' {
+  while lead < digits.length() - 1 && digits[lead] == '0' {
     lead += 1
   }
   digits = digits.unsafe_substring(start=lead, end=digits.length())
   decpt -= lead
   // strip trailing zeros
   let mut end = digits.length()
-  while end > 1 && digits.code_unit_at(end - 1) == '0' {
+  while end > 1 && digits[end - 1] == '0' {
     end -= 1
   }
   digits = digits.unsafe_substring(start=0, end~)

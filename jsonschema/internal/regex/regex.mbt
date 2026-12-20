@@ -126,7 +126,7 @@ fn Pattern::core_search(
   }
   let first = re.execute(s).map(to_result)
   let n = s.length()
-  if !self.has_dollar || n == 0 || s.code_unit_at(n - 1) != '\n' {
+  if !self.has_dollar || n == 0 || s[n - 1] != '\n' {
     return first
   }
   let second = re.execute(s[:n - 1]).map(to_result)

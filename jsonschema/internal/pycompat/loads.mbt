@@ -22,7 +22,7 @@ fn Decoder::error(self : Decoder, msg : String, pos : Int32) -> JSONDecodeError 
   let mut lineno = 1
   let mut last_nl = -1
   for i in 0..<pos {
-    if self.src.code_unit_at(i) == '\n' {
+    if self.src[i] == '\n' {
       lineno += 1
       last_nl = i
     }
@@ -33,7 +33,7 @@ fn Decoder::error(self : Decoder, msg : String, pos : Int32) -> JSONDecodeError 
 ///|
 fn Decoder::peek(self : Decoder) -> Int32 {
   if self.pos < self.src.length() {
-    self.src.code_unit_at(self.pos).to_int()
+    self.src[self.pos].to_int()
   } else {
     -1
   }
@@ -53,7 +53,7 @@ fn Decoder::starts_with(self : Decoder, lit : String) -> Bool {
     return false
   }
   for i in 0..<n {
-    if self.src.code_unit_at(self.pos + i) != lit.code_unit_at(i) {
+    if self.src[self.pos + i] != lit[i] {
       return false
     }
   }
@@ -137,7 +137,7 @@ fn Decoder::number(self : Decoder) -> Json? {
   let start = self.pos
   let src = self.src
   let n = src.length()
-  let at = (i : Int32) => if i < n { src.code_unit_at(i).to_int() } else { -1 }
+  let at = (i : Int32) => if i < n { src[i].to_int() } else { -1 }
   let mut i = start
   if at(i) == '-' {
     i += 1
@@ -213,7 +213,7 @@ fn Decoder::string_body(self : Decoder) -> String raise JSONDecodeError {
     if self.pos >= n {
       raise self.error("Unterminated string starting at", begin)
     }
-    let c = src.code_unit_at(self.pos).to_int()
+    let c = src[self.pos].to_int()
     if c == '"' {
       self.pos += 1
       break
@@ -222,7 +222,7 @@ fn Decoder::string_body(self : Decoder) -> String raise JSONDecodeError {
       if self.pos >= n {
         raise self.error("Unterminated string starting at", begin)
       }
-      let e = src.code_unit_at(self.pos).to_int()
+      let e = src[self.pos].to_int()
       match e {
         '"' => sb.write_char('"')
         '\\' => sb.write_char('\\')
@@ -239,8 +239,8 @@ fn Decoder::string_body(self : Decoder) -> String raise JSONDecodeError {
           if u >= 0xD800 &&
             u <= 0xDBFF &&
             self.pos + 2 < n &&
-            src.code_unit_at(self.pos + 1) == '\\' &&
-            src.code_unit_at(self.pos + 2) == 'u' {
+            src[self.pos + 1] == '\\' &&
+            src[self.pos + 2] == 'u' {
             let u2 = self.hex4(self.pos + 3)
             if u2 >= 0xDC00 && u2 <= 0xDFFF {
               cp = 0x10000 + ((u - 0xD800) << 10) + (u2 - 0xDC00)
@@ -270,7 +270,7 @@ fn Decoder::hex4(self : Decoder, at : Int32) -> Int32 raise JSONDecodeError {
   }
   let mut v = 0
   for i in 0..<4 {
-    let c = src.code_unit_at(at + i).to_int()
+    let c = src[at + i].to_int()
     let d = if c >= '0' && c <= '9' {
       c - '0'
     } else if c >= 'a' && c <= 'f' {

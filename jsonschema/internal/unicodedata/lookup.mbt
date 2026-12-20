@@ -103,9 +103,9 @@ pub fn code_points(s : StringView) -> Array[Int32] {
   let out = []
   let n = s.length()
   for i = 0; i < n; {
-    let c = s.code_unit_at(i).to_int()
+    let c = s[i].to_int()
     if c >= 0xD800 && c <= 0xDBFF && i + 1 < n {
-      let d = s.code_unit_at(i + 1).to_int()
+      let d = s[i + 1].to_int()
       if d >= 0xDC00 && d <= 0xDFFF {
         out.push(0x10000 + ((c - 0xD800) << 10) + (d - 0xDC00))
         continue i + 2
@@ -145,10 +145,10 @@ pub fn py_len(s : StringView) -> Int32 {
   let n = s.length()
   let mut count = 0
   for i = 0; i < n; {
-    let c = s.code_unit_at(i).to_int()
+    let c = s[i].to_int()
     count += 1
     if c >= 0xD800 && c <= 0xDBFF && i + 1 < n {
-      let d = s.code_unit_at(i + 1).to_int()
+      let d = s[i + 1].to_int()
       if d >= 0xDC00 && d <= 0xDFFF {
         continue i + 2
       }
