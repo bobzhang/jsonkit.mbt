@@ -39,7 +39,7 @@ pub struct Specification {
 
 ///|
 /// Create a new specification from its callbacks.
-pub fn Specification::new(
+pub fn Specification::Specification(
   name~ : String,
   id_of~ : (Json) -> String?,
   subresources_of~ : (Json) -> Array[Json],
@@ -96,7 +96,7 @@ pub fn Specification::create_resource(
 ///|
 /// An opaque specification where resources have no subresources nor internal
 /// identifiers (Python's `Specification.OPAQUE`).
-pub let opaque_specification : Specification = Specification::new(
+pub let opaque_specification : Specification = Specification(
   name="opaque",
   id_of=_ => None,
   subresources_of=_ => [],

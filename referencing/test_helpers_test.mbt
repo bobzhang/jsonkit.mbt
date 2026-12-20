@@ -15,7 +15,7 @@ fn str_member(contents : Json, key : String) -> String? {
 
 ///|
 /// Upstream's `ID_AND_CHILDREN` test specification.
-let id_and_children : @referencing.Specification = @referencing.Specification::new(
+let id_and_children : @referencing.Specification = @referencing.Specification(
   name="id-and-children",
   id_of=contents => str_member(contents, "ID"),
   subresources_of=contents => {
@@ -36,7 +36,7 @@ let id_and_children : @referencing.Specification = @referencing.Specification::n
             anchors
             .iter()
             .map(pair => {
-              @referencing.Anchor::new(
+              @referencing.Anchor(
                 name=pair.0,
                 resource=specification.create_resource(pair.1),
               )

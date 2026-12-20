@@ -27,7 +27,7 @@ test "resolve a reference" {
     "$defs": { "name": { "$anchor": "name", "type": "string" } },
   }
   let resource = @referencing.draft202012().create_resource(schema)
-  let registry = @referencing.Registry::new().with_resource(
+  let registry = @referencing.Registry().with_resource(
     "https://example.com/person", resource,
   )
   let resolver = registry.resolver()
@@ -77,7 +77,7 @@ generic `Error` (custom callbacks may raise anything); use
 ```mbt check
 ///|
 test "unresolvable references" {
-  let resolver = @referencing.Registry::new().resolver_with_root(
+  let resolver = @referencing.Registry().resolver_with_root(
     @referencing.Resource::new_opaque({ "foo": {} }),
   )
   try resolver.lookup("#/foo/bar") catch {
@@ -106,7 +106,7 @@ test "retrieval" {
     }
     "{\"$schema\": \"https://json-schema.org/draft/2020-12/schema\", \"minimum\": 0}"
   })
-  let resolver = @referencing.Registry::new(retrieve~).resolver()
+  let resolver = @referencing.Registry(retrieve~).resolver()
   let resolved = resolver.lookup("urn:example:positive")
   json_inspect(resolved.contents, content={
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -127,7 +127,7 @@ test "dynamic scope" {
     "$dynamicAnchor": "node",
     "$defs": { "strict": { "$id": "strict", "$dynamicAnchor": "node" } },
   })
-  let resolver = @referencing.Registry::new()
+  let resolver = @referencing.Registry()
     .with_resource("https://example.com/tree", root)
     .resolver()
   let tree = resolver.lookup("https://example.com/tree")

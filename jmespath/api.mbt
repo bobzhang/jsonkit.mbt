@@ -14,7 +14,7 @@ pub let version : String = "1.1.0"
 /// }
 /// ```
 pub fn compile(expression : String) -> ParsedResult raise JMESPathError {
-  Parser::new().parse(expression)
+  Parser().parse(expression)
 }
 
 ///|
@@ -31,5 +31,5 @@ pub fn search(
   data : Json,
   options? : Options,
 ) -> Json raise JMESPathError {
-  Parser::new().parse(expression).search(data, options?)
+  Parser().parse(expression).search(data, options?)
 }

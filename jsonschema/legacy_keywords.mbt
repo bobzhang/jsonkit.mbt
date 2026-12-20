@@ -18,7 +18,7 @@ fn kw_dependencies_draft3(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Object(obj) && validator.is_type(instance, "object") else {
       return true
     }
@@ -74,7 +74,7 @@ fn kw_dependencies_draft4_draft6_draft7(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Object(obj) && validator.is_type(instance, "object") else {
       return true
     }
@@ -116,7 +116,7 @@ fn kw_disallow_draft3(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     for disallowed in ensure_list(disallow) {
       let schema = Json::object(
         Map::from_array([("type", Json::array([disallowed]))]),
@@ -138,7 +138,7 @@ fn kw_extends_draft3(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if validator.is_type(extends, "object") {
       return validator.descend(instance, extends).run(yield_)
     }
@@ -160,7 +160,7 @@ fn kw_items_draft3_draft4(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Array(xs) && validator.is_type(instance, "array") else {
       return true
     }
@@ -200,7 +200,7 @@ fn kw_additional_items(
   instance : Json,
   schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     let items = get_key(schema, "items").unwrap_or(Json::empty_object())
     guard instance is Array(xs) &&
       validator.is_type(instance, "array") &&
@@ -234,7 +234,7 @@ fn kw_items_draft6_draft7_draft201909(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Array(xs) && validator.is_type(instance, "array") else {
       return true
     }
@@ -274,7 +274,7 @@ fn kw_minimum_draft3_draft4(
   instance : Json,
   schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if !validator.is_type(instance, "number") {
       return true
     }
@@ -301,7 +301,7 @@ fn kw_maximum_draft3_draft4(
   instance : Json,
   schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     if !validator.is_type(instance, "number") {
       return true
     }
@@ -328,7 +328,7 @@ fn kw_properties_draft3(
   instance : Json,
   schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Object(obj) && validator.is_type(instance, "object") else {
       return true
     }
@@ -382,7 +382,7 @@ fn kw_type_draft3(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     let types = ensure_list(types)
     let all_errors = []
     for index, t in types {
@@ -425,7 +425,7 @@ fn kw_contains_draft6_draft7(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Array(xs) && validator.is_type(instance, "array") else {
       return true
     }
@@ -446,7 +446,7 @@ fn kw_recursive_ref(
   instance : Json,
   _schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     let resolved = @referencing.lookup_recursive_ref(validator.resolver)
     validator
     .descend(instance, resolved.contents, resolver=resolved.resolver)
@@ -461,7 +461,7 @@ fn kw_unevaluated_items_draft2019(
   instance : Json,
   schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Array(xs) && validator.is_type(instance, "array") else {
       return true
     }
@@ -491,7 +491,7 @@ fn kw_unevaluated_properties_draft2019(
   instance : Json,
   schema : Json,
 ) -> Errors {
-  Errors::new(fn(yield_) raise {
+  Errors(fn(yield_) raise {
     guard instance is Object(obj) && validator.is_type(instance, "object") else {
       return true
     }

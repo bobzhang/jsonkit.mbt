@@ -137,7 +137,7 @@ Numbers without a recorded spelling count as ints when they are whole.
 ///|
 test "extend" {
   let even : @jsonschema.KeywordFn = (_, value, instance, _) => {
-    @jsonschema.Errors::new(yield_ => {
+    @jsonschema.Errors(yield_ => {
       if value is True && instance is Number(n, ..) && n % 2.0 != 0.0 {
         return yield_(
           @jsonschema.ValidationError::new(

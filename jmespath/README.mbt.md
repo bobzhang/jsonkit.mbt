@@ -101,10 +101,10 @@ the implementation runs, and expression references arrive as
 ```mbt check
 ///|
 test "custom functions" {
-  let functions = @jmespath.Functions::new()
+  let functions = @jmespath.Functions()
   functions.register_function(
     "count_if",
-    [@jmespath.ArgSpec::new(["expref"]), @jmespath.ArgSpec::new(["array"])],
+    [@jmespath.ArgSpec(["expref"]), @jmespath.ArgSpec(["array"])],
     args => {
       guard args is [Expref(expref), Data(Array(items))] else { Json::null() }
       let mut n = 0
@@ -116,7 +116,7 @@ test "custom functions" {
       Json::number(n.to_double())
     },
   )
-  let options = @jmespath.Options::new(custom_functions=functions)
+  let options = @jmespath.Options(custom_functions=functions)
   json_inspect(
     @jmespath.search("count_if(&(@ > `1`), @)", [1, 2, 3], options~),
     content=2,

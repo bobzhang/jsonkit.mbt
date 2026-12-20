@@ -77,15 +77,16 @@ pub struct Anchor {
   resource : Resource
   // private fields
 }
+pub fn Anchor::Anchor(name~ : String, resource~ : Resource) -> Self
 pub fn Anchor::custom(name~ : String, resource~ : Resource, kind~ : String, resolve~ : (Self, Resolver) -> Resolved raise) -> Self
 pub fn Anchor::is_dynamic(Self) -> Bool
 pub fn Anchor::kind(Self) -> String
-pub fn Anchor::new(name~ : String, resource~ : Resource) -> Self
 pub fn Anchor::resolve(Self, Resolver) -> Resolved raise
 pub impl Eq for Anchor
 pub impl Show for Anchor
 
 type Registry
+pub fn Registry::Registry(resources? : ArrayView[(String, Resource)], anchors? : ArrayView[((String, String), Anchor)], retrieve? : (String) -> Resource raise) -> Self
 pub fn Registry::anchor(Self, String, String) -> Retrieved[Anchor] raise
 pub fn Registry::at(Self, String) -> Resource raise ReferencingError
 pub fn Registry::combine(Self, ArrayView[Self]) -> Self raise @urllib.ValueError
@@ -99,7 +100,6 @@ pub fn Registry::iter(Self) -> Iter[String]
 pub fn Registry::iter2(Self) -> Iter2[String, Resource]
 pub fn Registry::keys(Self) -> Iter[String]
 pub fn Registry::length(Self) -> Int32
-pub fn Registry::new(resources? : ArrayView[(String, Resource)], anchors? : ArrayView[((String, String), Anchor)], retrieve? : (String) -> Resource raise) -> Self
 pub fn Registry::remove(Self, String) -> Self raise ReferencingError
 pub fn Registry::resolver(Self, base_uri? : String) -> Resolver
 pub fn Registry::resolver_with_root(Self, Resource) -> Resolver
@@ -118,11 +118,11 @@ pub(all) struct Resolved {
 }
 
 type Resolver
+pub fn Resolver::Resolver(base_uri~ : String, registry~ : Registry, previous? : @list.List[String]) -> Self
 pub fn Resolver::base_uri(Self) -> String
 pub fn Resolver::dynamic_scope(Self) -> Iter[(String, Registry)]
 pub fn Resolver::in_subresource(Self, Resource) -> Self raise @urllib.ValueError
 pub fn Resolver::lookup(Self, String) -> Resolved raise
-pub fn Resolver::new(base_uri~ : String, registry~ : Registry, previous? : @list.List[String]) -> Self
 pub fn Resolver::previous(Self) -> @list.List[String]
 pub fn Resolver::registry(Self) -> Registry
 pub impl Show for Resolver
@@ -131,10 +131,10 @@ pub struct Resource {
   contents : @json.Json
   specification : Specification
 }
+pub fn Resource::Resource(@json.Json, specification~ : Specification) -> Self
 pub fn Resource::anchors(Self) -> Array[Anchor]
 pub fn Resource::from_contents(@json.Json, default_specification? : Specification) -> Self raise ReferencingError
 pub fn Resource::id(Self) -> String?
-pub fn Resource::new(@json.Json, specification~ : Specification) -> Self
 pub fn Resource::new_opaque(@json.Json) -> Self
 pub fn Resource::pointer(Self, String, Resolver) -> Resolved raise
 pub fn Resource::subresources(Self) -> Array[Self]
@@ -160,12 +160,12 @@ pub struct Specification {
   maybe_in_subresource : (Array[Segment], Resolver, Resource) -> Resolver raise
   anchors_in : (Specification, @json.Json) -> Array[Anchor]
 }
+pub fn Specification::Specification(name~ : String, id_of~ : (@json.Json) -> String?, subresources_of~ : (@json.Json) -> Array[@json.Json], anchors_in~ : (Self, @json.Json) -> Array[Anchor], maybe_in_subresource~ : (Array[Segment], Resolver, Resource) -> Resolver raise) -> Self
 pub fn Specification::anchors_in(Self, @json.Json) -> Array[Anchor]
 pub fn Specification::create_resource(Self, @json.Json) -> Resource
 pub fn Specification::detect(@json.Json, default? : Self) -> Self raise ReferencingError
 pub fn Specification::id_of(Self, @json.Json) -> String?
 pub fn Specification::maybe_in_subresource(Self, Array[Segment], Resolver, Resource) -> Resolver raise
-pub fn Specification::new(name~ : String, id_of~ : (@json.Json) -> String?, subresources_of~ : (@json.Json) -> Array[@json.Json], anchors_in~ : (Self, @json.Json) -> Array[Anchor], maybe_in_subresource~ : (Array[Segment], Resolver, Resource) -> Resolver raise) -> Self
 pub fn Specification::subresources_of(Self, @json.Json) -> Array[@json.Json]
 pub impl Eq for Specification
 pub impl Show for Specification

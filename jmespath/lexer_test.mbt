@@ -4,7 +4,7 @@
 fn tokenize(
   expression : String,
 ) -> Array[@jmespath.Token] raise @jmespath.JMESPathError {
-  @jmespath.Lexer::new().tokenize(expression)
+  @jmespath.Lexer().tokenize(expression)
 }
 
 ///|

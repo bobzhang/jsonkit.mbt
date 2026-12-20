@@ -57,7 +57,7 @@ struct Parser {
 }
 
 ///|
-pub fn Parser::new() -> Parser {
+pub fn Parser::Parser() -> Parser {
   { tokens: [], index: 0, }
 }
 
@@ -134,7 +134,7 @@ fn Parser::parse_tokens(
   self : Parser,
   expression : String,
 ) -> ParsedResult raise JMESPathError {
-  self.tokens = Lexer::new().tokenize(expression)
+  self.tokens = Lexer().tokenize(expression)
   self.index = 0
   let parsed = self.expression()
   if self.current_token() != "eof" {
@@ -641,7 +641,7 @@ pub fn ParsedResult::search(
   value : Json,
   options? : Options,
 ) -> Json raise JMESPathError {
-  let interpreter = TreeInterpreter::new(options?)
+  let interpreter = TreeInterpreter(options?)
   interpreter.visit(self.parsed, value)
 }
 
@@ -649,7 +649,7 @@ pub fn ParsedResult::search(
 /// Renders the parsed AST as a Graphviz dot file (`_render_dot_file`).
 /// The AST is an implementation detail; this is meant for debugging.
 pub fn ParsedResult::render_dot_file(self : ParsedResult) -> String {
-  GraphvizVisitor::new().visit(self.parsed)
+  GraphvizVisitor().visit(self.parsed)
 }
 
 ///|

@@ -18,7 +18,7 @@ struct Errors {
 /// argument (a "yield" callback returning whether to go on), stopping and
 /// returning `false` as soon as that returns `false`; `run` returns `true`
 /// once it has produced all its errors.
-pub fn Errors::new(
+pub fn Errors::Errors(
   run : ((ValidationError) -> Bool raise) -> Bool raise,
 ) -> Errors {
   { run, }

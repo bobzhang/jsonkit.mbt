@@ -469,7 +469,7 @@ test "boolean schema False" {
 ///|
 test "ref (via a registry; upstream uses a legacy RefResolver)" {
   let schema : Json = { "additionalProperties": { "type": "integer" } }
-  let registry = @referencing.Registry::new().with_resource(
+  let registry = @referencing.Registry().with_resource(
     "someRef",
     @referencing.draft7().create_resource(schema),
   )

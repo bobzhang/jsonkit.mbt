@@ -18,7 +18,7 @@ fn draft_specification(
   pointer_in_value~ : Array[String] = in_value,
   pointer_quirks~ : PointerQuirks,
 ) -> Specification {
-  Specification::new(
+  Specification(
     name~,
     id_of~,
     subresources_of=make_subresources_of(
@@ -194,7 +194,7 @@ fn cached_specification(
 
 ///|
 /// The empty JSON Schema registry (Python's `EMPTY_REGISTRY`).
-pub let empty_registry : Registry = Registry::new()
+pub let empty_registry : Registry = Registry()
 
 ///|
 /// Retrieve the `Specification` with the given dialect identifier (trailing

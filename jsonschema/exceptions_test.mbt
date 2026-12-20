@@ -343,17 +343,17 @@ test "ErrorTree" {
       validator=Json::number(i.to_double()),
     )
   })
-  inspect(@jsonschema.ErrorTree::new(errors~).total_errors(), content="8")
-  let tree = @jsonschema.ErrorTree::new(errors=[
+  inspect(@jsonschema.ErrorTree(errors~).total_errors(), content="8")
+  let tree = @jsonschema.ErrorTree(errors=[
     @jsonschema.ValidationError::new("a message", path=[Key("bar")]),
   ])
   assert_true(tree.contains(Key("bar")))
   assert_false(tree.contains(Key("foo")))
   let error = @jsonschema.ValidationError::new("a message", validator="foo")
-  let tree = @jsonschema.ErrorTree::new(errors=[error])
+  let tree = @jsonschema.ErrorTree(errors=[error])
   debug_inspect(tree.errors.keys().collect(), content="[\"foo\"]")
   assert_true(physical_equal(tree.errors["foo"], error))
-  let tree = @jsonschema.ErrorTree::new(errors=[
+  let tree = @jsonschema.ErrorTree(errors=[
     @jsonschema.ValidationError::new("a bar message", path=[Key("bar")]),
     @jsonschema.ValidationError::new("a bar -> 0 message", path=[
       Key("bar"),
@@ -370,7 +370,7 @@ test "ErrorTree" {
     Key("bar"),
     Index(0),
   ])
-  let tree = @jsonschema.ErrorTree::new(errors=[e1, e2])
+  let tree = @jsonschema.ErrorTree(errors=[e1, e2])
   let child = tree.at(Key("bar")).at(Index(0))
   assert_true(physical_equal(child.errors["foo"], e1))
   assert_true(physical_equal(child.errors["quux"], e2))
@@ -387,23 +387,23 @@ test "ErrorTree" {
     path=[Key("foobar"), Index(2)],
     instance="i2",
   )
-  let tree = @jsonschema.ErrorTree::new(errors=[e1, e2])
+  let tree = @jsonschema.ErrorTree(errors=[e1, e2])
   debug_inspect(
     tree.iter().collect(),
     content="[Key(\"bar\"), Key(\"foobar\")]",
   )
   inspect(tree, content="<ErrorTree (2 total errors)>")
   inspect(
-    @jsonschema.ErrorTree::new(errors=[e1]),
+    @jsonschema.ErrorTree(errors=[e1]),
     content="<ErrorTree (1 total error)>",
   )
-  inspect(@jsonschema.ErrorTree::new(), content="<ErrorTree (0 total errors)>")
+  inspect(@jsonschema.ErrorTree(), content="<ErrorTree (0 total errors)>")
 }
 
 ///|
 test "ErrorTree indexing follows the instance" {
   let error = @jsonschema.ValidationError::new("123", validator="foo", instance=[])
-  let tree = @jsonschema.ErrorTree::new(errors=[error])
+  let tree = @jsonschema.ErrorTree(errors=[error])
   try tree.at(Index(0)) catch {
     @jsonschema.IndexError(_) => ()
     _ => fail("expected IndexError")
@@ -416,7 +416,7 @@ test "ErrorTree indexing follows the instance" {
     instance={},
     path=[Key("foo")],
   )
-  ignore(@jsonschema.ErrorTree::new(errors=[error]).at(Key("foo")))
+  ignore(@jsonschema.ErrorTree(errors=[error]).at(Key("foo")))
   // accessing an error-free index does not add it to the tree
   let error = @jsonschema.ValidationError::new(
     "a message",
@@ -424,7 +424,7 @@ test "ErrorTree indexing follows the instance" {
     instance=["spam", "eggs"],
     path=[Index(0)],
   )
-  let tree = @jsonschema.ErrorTree::new(errors=[error])
+  let tree = @jsonschema.ErrorTree(errors=[error])
   let subtree = tree.at(Index(1))
   inspect(subtree.total_errors(), content="0")
   assert_false(tree.contains(Index(1)))
@@ -437,7 +437,7 @@ test "ErrorTree indexing follows the instance" {
     instance={ "bar": [] },
     path=[Key("foo")],
   )
-  let tree = @jsonschema.ErrorTree::new(errors=[error])
+  let tree = @jsonschema.ErrorTree(errors=[error])
   let subtree = tree.at(Key("foo")).at(Key("bar"))
   inspect(subtree.total_errors(), content="0")
   try subtree.at(Index(0)) catch {
@@ -447,7 +447,7 @@ test "ErrorTree indexing follows the instance" {
     _ => fail("expected IndexError")
   }
   // it can be given the instance it corresponds to
-  let tree = @jsonschema.ErrorTree::new(instance={ "foo": [] })
+  let tree = @jsonschema.ErrorTree(instance={ "foo": [] })
   try tree.at(Key("bar")) catch {
     @jsonschema.KeyError(_) => ()
     _ => fail("expected KeyError")

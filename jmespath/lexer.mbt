@@ -45,7 +45,7 @@ struct Lexer {
 }
 
 ///|
-pub fn Lexer::new() -> Lexer {
+pub fn Lexer::Lexer() -> Lexer {
   { position: 0, chars: [], current: None, length: 0, }
 }
 

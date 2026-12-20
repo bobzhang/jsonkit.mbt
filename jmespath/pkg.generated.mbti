@@ -51,7 +51,7 @@ pub(all) struct ArgSpec {
   types : Array[String]
   variadic : Bool
 }
-pub fn ArgSpec::new(Array[String], variadic? : Bool) -> Self
+pub fn ArgSpec::ArgSpec(Array[String], variadic? : Bool) -> Self
 
 pub struct Expression {
   expression : Node
@@ -65,14 +65,14 @@ pub(all) struct FunctionSpec {
 }
 
 type Functions
+pub fn Functions::Functions() -> Self
 pub fn Functions::call_function(Self, String, Array[Value]) -> @json.Json raise JMESPathError
 pub fn Functions::get(Self, String) -> FunctionSpec?
 pub fn Functions::names(Self) -> Array[String]
-pub fn Functions::new() -> Self
 pub fn Functions::register_function(Self, String, Array[ArgSpec], (Array[Value]) -> @json.Json raise JMESPathError) -> Unit
 
 type Lexer
-pub fn Lexer::new() -> Self
+pub fn Lexer::Lexer() -> Self
 pub fn Lexer::tokenize(Self, String) -> Array[Token] raise JMESPathError
 
 #derive(Eq, @debug.Debug)
@@ -109,7 +109,7 @@ pub impl @json.ToJson for Node
 pub struct Options {
   custom_functions : Functions?
 }
-pub fn Options::new(custom_functions? : Functions) -> Self
+pub fn Options::Options(custom_functions? : Functions) -> Self
 
 pub struct ParsedResult {
   expression : String
@@ -120,8 +120,8 @@ pub fn ParsedResult::search(Self, @json.Json, options? : Options) -> @json.Json 
 pub impl Show for ParsedResult
 
 type Parser
+pub fn Parser::Parser() -> Self
 pub fn Parser::cache_size() -> Int32
-pub fn Parser::new() -> Self
 pub fn Parser::parse(Self, String) -> ParsedResult raise JMESPathError
 pub fn Parser::purge() -> Unit
 
@@ -141,7 +141,7 @@ pub(all) enum TokenValue {
 }
 
 type TreeInterpreter
-pub fn TreeInterpreter::new(options? : Options) -> Self
+pub fn TreeInterpreter::TreeInterpreter(options? : Options) -> Self
 pub fn TreeInterpreter::options(Self) -> Options
 pub fn TreeInterpreter::visit(Self, Node, @json.Json) -> @json.Json raise JMESPathError
 

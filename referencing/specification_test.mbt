@@ -3,7 +3,7 @@
 
 ///|
 test "create resource" {
-  let specification = @referencing.Specification::new(
+  let specification = @referencing.Specification(
     name="",
     id_of=_ => Some("urn:fixedID"),
     subresources_of=_ => [],
@@ -12,7 +12,7 @@ test "create resource" {
   )
   let resource = specification.create_resource({ "foo": "baz" })
   assert_true(
-    resource == @referencing.Resource::new({ "foo": "baz" }, specification~),
+    resource == @referencing.Resource({ "foo": "baz" }, specification~),
   )
   assert_eq(resource.id(), Some("urn:fixedID"))
 }
@@ -148,14 +148,14 @@ test "anchor equality includes the resolve callback identity (Codex review)" {
   assert_true(a1 == a2)
   assert_true(a1 != b)
   // plain anchors never equal custom ones, even of the same kind name
-  let plain = @referencing.Anchor::new(name="x", resource~)
+  let plain = @referencing.Anchor(name="x", resource~)
   let fake = @referencing.Anchor::custom(
     name="x",
     resource~,
     kind="Anchor",
     resolve=resolve_a,
   )
-  assert_true(plain == @referencing.Anchor::new(name="x", resource~))
+  assert_true(plain == @referencing.Anchor(name="x", resource~))
   assert_true(plain != fake)
   // independently created dynamic anchors still compare equal
   assert_true(

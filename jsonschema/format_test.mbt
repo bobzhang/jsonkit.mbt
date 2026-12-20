@@ -17,13 +17,13 @@ fn boom(thing : Json) -> Bool raise {
 
 ///|
 test "it can validate no formats" {
-  let checker = @jsonschema.FormatChecker::new(formats=[])
+  let checker = @jsonschema.FormatChecker(formats=[])
   inspect(checker.checkers.length(), content="0")
 }
 
 ///|
 test "it raises a key error for unknown formats" {
-  try @jsonschema.FormatChecker::new(formats=["o noes"]) catch {
+  try @jsonschema.FormatChecker(formats=["o noes"]) catch {
     @jsonschema.UnknownFormat(f) => inspect(f, content="o noes")
   } noraise {
     _ => fail("expected UnknownFormat")
@@ -32,18 +32,18 @@ test "it raises a key error for unknown formats" {
 
 ///|
 test "it can register checkers" {
-  let checker = @jsonschema.FormatChecker::new()
+  let checker = @jsonschema.FormatChecker()
   let before = checker.checkers.keys().collect()
   checker.checks("boom", boom)
   let after = checker.checkers.keys().collect()
   assert_eq(after, before + ["boom"])
   // other checkers are unaffected
-  assert_false(@jsonschema.FormatChecker::new().checkers.contains("boom"))
+  assert_false(@jsonschema.FormatChecker().checkers.contains("boom"))
 }
 
 ///|
 test "it catches registered errors" {
-  let checker = @jsonschema.FormatChecker::new()
+  let checker = @jsonschema.FormatChecker()
   checker.checks("boom", boom, raises=e => e is Boom(_))
   try checker.check(12, "boom") catch {
     @jsonschema.FormatError(message~, cause~) as e => {
@@ -66,7 +66,7 @@ test "it catches registered errors" {
 
 ///|
 test "format error causes become validation error causes" {
-  let checker = @jsonschema.FormatChecker::new()
+  let checker = @jsonschema.FormatChecker()
   checker.checks("boom", boom, raises=e => e is Boom(_))
   let validator = @jsonschema.draft4_validator.new(
     { "format": "boom" },
@@ -83,7 +83,7 @@ test "format error causes become validation error causes" {
 
 ///|
 test "format checkers come with defaults" {
-  let checker = @jsonschema.FormatChecker::new()
+  let checker = @jsonschema.FormatChecker()
   try checker.check("not-an-ipv4", "ipv4") catch {
     @jsonschema.FormatError(_) => ()
     _ => fail("expected FormatError")
@@ -94,7 +94,7 @@ test "format checkers come with defaults" {
 
 ///|
 test "repr" {
-  let checker = @jsonschema.FormatChecker::new(formats=[])
+  let checker = @jsonschema.FormatChecker(formats=[])
   checker.checks("foo", _ => true)
   checker.checks("bar", _ => true)
   checker.checks("baz", _ => true)
@@ -125,7 +125,7 @@ test "draft-specific checkers" {
     content="date date-time duration email hostname idn-email idn-hostname ipv4 ipv6 iri iri-reference json-pointer regex relative-json-pointer time uri uri-reference uri-template uuid",
   )
   // the class-level registry: draft 3's `time` was registered last
-  let checker = @jsonschema.FormatChecker::new()
+  let checker = @jsonschema.FormatChecker()
   assert_true(checker.conforms("12:00:00", "time"))
   assert_false(checker.conforms("12:00:00Z", "time"))
   assert_true(@jsonschema.draft7_format_checker.conforms("12:00:00Z", "time"))

@@ -144,21 +144,21 @@ pub struct ErrorTree {
   errors : Map[String, ValidationError]
   // private fields
 }
+pub fn ErrorTree::ErrorTree(errors? : ArrayView[ValidationError], instance? : @json.Json) -> Self
 pub fn ErrorTree::at(Self, PathItem) -> Self raise LookupError
 pub fn ErrorTree::contains(Self, PathItem) -> Bool
 pub fn ErrorTree::iter(Self) -> Iter[PathItem]
 pub fn ErrorTree::length(Self) -> Int32
-pub fn ErrorTree::new(errors? : ArrayView[ValidationError], instance? : @json.Json) -> Self
 pub fn ErrorTree::total_errors(Self) -> Int32
 pub impl Show for ErrorTree
 
 type Errors
+pub fn Errors::Errors(((ValidationError) -> Bool raise) -> Bool raise) -> Self
 pub fn Errors::each(Self, (ValidationError) -> Unit raise) -> Unit raise
 pub fn Errors::empty() -> Self
 pub fn Errors::first(Self) -> ValidationError? raise
 pub fn Errors::is_empty(Self) -> Bool raise
 pub fn Errors::map(Self, (ValidationError) -> ValidationError raise) -> Self
-pub fn Errors::new(((ValidationError) -> Bool raise) -> Bool raise) -> Self
 pub fn Errors::run(Self, (ValidationError) -> Bool raise) -> Bool raise
 pub fn Errors::single(ValidationError) -> Self
 pub fn Errors::to_array(Self) -> Array[ValidationError] raise
@@ -171,11 +171,11 @@ pub struct FormatCheck {
 pub struct FormatChecker {
   checkers : Map[String, FormatCheck]
 }
+pub fn FormatChecker::FormatChecker(formats? : ArrayView[String]) -> Self raise UnknownFormat
 pub fn FormatChecker::check(Self, @json.Json, String) -> Unit raise
 pub fn FormatChecker::checks(Self, String, (@json.Json) -> Bool raise, raises? : (Error) -> Bool) -> Unit
 pub fn FormatChecker::cls_checks(String, (@json.Json) -> Bool raise, raises? : (Error) -> Bool) -> Unit
 pub fn FormatChecker::conforms(Self, @json.Json, String) -> Bool raise
-pub fn FormatChecker::new(formats? : ArrayView[String]) -> Self raise UnknownFormat
 pub impl Show for FormatChecker
 
 #derive(Eq, Hash, @debug.Debug)
@@ -197,8 +197,8 @@ pub(all) struct Relevance {
 }
 
 type TypeChecker
+pub fn TypeChecker::TypeChecker(type_checkers? : ArrayView[(String, (Self, @json.Json) -> Bool raise)]) -> Self
 pub fn TypeChecker::is_type(Self, @json.Json, String) -> Bool raise
-pub fn TypeChecker::new(type_checkers? : ArrayView[(String, (Self, @json.Json) -> Bool raise)]) -> Self
 pub fn TypeChecker::redefine(Self, String, (Self, @json.Json) -> Bool raise) -> Self
 pub fn TypeChecker::redefine_many(Self, ArrayView[(String, (Self, @json.Json) -> Bool raise)]) -> Self
 pub fn TypeChecker::remove(Self, ArrayView[String]) -> Self raise UndefinedTypeCheck

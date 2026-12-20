@@ -137,7 +137,7 @@ test "const / contains (draft 6)" {
 
 ///|
 test "invalid format default message" {
-  let checker = @jsonschema.FormatChecker::new(formats=[])
+  let checker = @jsonschema.FormatChecker(formats=[])
   checker.checks("thing", _ => false)
   let message = message_for(
     "bla",

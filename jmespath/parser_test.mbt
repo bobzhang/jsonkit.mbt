@@ -4,7 +4,7 @@
 fn parse(
   expression : String,
 ) -> @jmespath.ParsedResult raise @jmespath.JMESPathError {
-  @jmespath.Parser::new().parse(expression)
+  @jmespath.Parser().parse(expression)
 }
 
 ///|
@@ -478,7 +478,7 @@ test "parser: trailing merged operator" {
 
 ///|
 test "parser: compile lots of expressions" {
-  let p = @jmespath.Parser::new()
+  let p = @jmespath.Parser()
   let compiled = []
   let compiled2 = []
   for i in 0..<=@jmespath.parser_max_size {
@@ -496,7 +496,7 @@ test "parser: compile lots of expressions" {
 
 ///|
 test "parser: cache purge" {
-  let p = @jmespath.Parser::new()
+  let p = @jmespath.Parser()
   let first = p.parse("foo")
   let cached = p.parse("foo")
   @jmespath.Parser::purge()

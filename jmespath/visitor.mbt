@@ -13,7 +13,7 @@ pub struct Options {
 }
 
 ///|
-pub fn Options::new(custom_functions? : Functions) -> Options {
+pub fn Options::Options(custom_functions? : Functions) -> Options {
   { custom_functions, }
 }
 
@@ -69,10 +69,10 @@ struct TreeInterpreter {
 }
 
 ///|
-pub fn TreeInterpreter::new(options? : Options) -> TreeInterpreter {
+pub fn TreeInterpreter::TreeInterpreter(options? : Options) -> TreeInterpreter {
   let options = match options {
     Some(o) => o
-    None => Options::new()
+    None => Options()
   }
   let functions = match options.custom_functions {
     Some(f) => f
@@ -346,7 +346,7 @@ priv struct GraphvizVisitor {
 }
 
 ///|
-fn GraphvizVisitor::new() -> GraphvizVisitor {
+fn GraphvizVisitor::GraphvizVisitor() -> GraphvizVisitor {
   { lines: [], count: 1, }
 }
 

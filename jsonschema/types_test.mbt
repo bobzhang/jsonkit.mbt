@@ -26,15 +26,13 @@ let is_number__fn : @jsonschema.TypeCheckFn = (c, i) => is_number_(c, i)
 
 ///|
 test "TypeChecker" {
-  let checker = @jsonschema.TypeChecker::new(type_checkers=[
-    ("two", equals_2_fn),
-  ])
+  let checker = @jsonschema.TypeChecker(type_checkers=[("two", equals_2_fn)])
   debug_inspect(
     (checker.is_type(2, "two"), checker.is_type("bar", "two")),
     content="(true, false)",
   )
   // unknown types
-  try @jsonschema.TypeChecker::new().is_type(4, "foobar") catch {
+  try @jsonschema.TypeChecker().is_type(4, "foobar") catch {
     @jsonschema.UndefinedTypeCheck(_) as e =>
       assert_true(
         Show::to_string(e).contains("'foobar' is unknown to this type checker"),
@@ -44,42 +42,40 @@ test "TypeChecker" {
     _ => fail("expected UndefinedTypeCheck")
   }
   // checks can be added at init
-  assert_true(
-    checker == @jsonschema.TypeChecker::new().redefine("two", equals_2_fn),
-  )
+  assert_true(checker == @jsonschema.TypeChecker().redefine("two", equals_2_fn))
   // redefine an existing type
   assert_true(
-    @jsonschema.TypeChecker::new()
+    @jsonschema.TypeChecker()
     .redefine("two", is_str_fn)
     .redefine("two", equals_2_fn) ==
-    @jsonschema.TypeChecker::new().redefine("two", equals_2_fn),
+    @jsonschema.TypeChecker().redefine("two", equals_2_fn),
   )
   // remove
-  assert_true(checker.remove(["two"]) == @jsonschema.TypeChecker::new())
-  try @jsonschema.TypeChecker::new().remove(["foobar"]) catch {
+  assert_true(checker.remove(["two"]) == @jsonschema.TypeChecker())
+  try @jsonschema.TypeChecker().remove(["foobar"]) catch {
     e => assert_true(Show::to_string(e).contains("foobar"))
   } noraise {
     _ => fail("expected UndefinedTypeCheck")
   }
   // redefine many / remove multiple
   assert_true(
-    @jsonschema.TypeChecker::new().redefine_many([
+    @jsonschema.TypeChecker().redefine_many([
       ("foo", is_number__fn),
       ("bar", is_str_fn),
     ]) ==
-    @jsonschema.TypeChecker::new()
+    @jsonschema.TypeChecker()
     .redefine("foo", is_number__fn)
     .redefine("bar", is_str_fn),
   )
   assert_true(
-    @jsonschema.TypeChecker::new(type_checkers=[
+    @jsonschema.TypeChecker(type_checkers=[
       ("foo", is_number__fn),
       ("bar", is_str_fn),
     ]).remove(["foo", "bar"]) ==
-    @jsonschema.TypeChecker::new(),
+    @jsonschema.TypeChecker(),
   )
   inspect(
-    @jsonschema.TypeChecker::new(type_checkers=[
+    @jsonschema.TypeChecker(type_checkers=[
       ("foo", is_str_fn),
       ("bar", is_str_fn),
     ]),
@@ -94,7 +90,7 @@ suberror KeyErrorLike {
 
 ///|
 test "a type check can raise a KeyError" {
-  let checker = @jsonschema.TypeChecker::new(type_checkers=[
+  let checker = @jsonschema.TypeChecker(type_checkers=[
     ("foo", (_, _) => raise KeyErrorLike("Stuff")),
   ])
   try checker.is_type(4, "foo") catch {

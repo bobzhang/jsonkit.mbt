@@ -15,7 +15,7 @@ struct TypeChecker {
 
 ///|
 /// `TypeChecker(type_checkers)`.
-pub fn TypeChecker::new(
+pub fn TypeChecker::TypeChecker(
   type_checkers~ : ArrayView[(String, TypeCheckFn)] = [],
 ) -> TypeChecker {
   let m = Map([])
@@ -186,7 +186,7 @@ fn is_integer_or_integral_float(checker : TypeChecker, instance : Json) -> Bool 
 /// Note: like upstream, `integer` means a Python `int`, so a JSON `1.0` is
 /// not an integer under drafts 3 and 4 (see `loads` for how the distinction
 /// is kept).
-pub let draft3_type_checker : TypeChecker = TypeChecker::new(type_checkers=[
+pub let draft3_type_checker : TypeChecker = TypeChecker(type_checkers=[
   ("any", (c, i) => is_any(c, i)),
   ("array", (c, i) => is_array(c, i)),
   ("boolean", (c, i) => is_bool(c, i)),

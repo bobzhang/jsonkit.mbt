@@ -16,7 +16,7 @@ pub struct Anchor {
 
 ///|
 /// Create a simple anchor in a `Resource`.
-pub fn Anchor::new(name~ : String, resource~ : Resource) -> Anchor {
+pub fn Anchor::Anchor(name~ : String, resource~ : Resource) -> Anchor {
   { name, resource, kind: "Anchor", resolve_impl: None, }
 }
 

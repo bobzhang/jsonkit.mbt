@@ -31,7 +31,7 @@ fn raises_nothing(_ : Error) -> Bool {
 
 ///|
 /// Upstream's (deprecated, global) class-level registry
-/// `FormatChecker.checkers`, which `FormatChecker::new()` copies.
+/// `FormatChecker.checkers`, which `FormatChecker()` copies.
 let class_checkers : Map[String, FormatCheck] = Map([])
 
 ///|
@@ -40,7 +40,7 @@ let class_checkers : Map[String, FormatCheck] = Map([])
 ///
 /// Raises `UnknownFormat` (upstream: `KeyError`) for formats not in the
 /// registry.
-pub fn FormatChecker::new(
+pub fn FormatChecker::FormatChecker(
   formats? : ArrayView[String],
 ) -> FormatChecker raise UnknownFormat {
   let checkers = Map([])
@@ -94,7 +94,7 @@ pub fn FormatChecker::checks(
 
 ///|
 /// Upstream's deprecated `FormatChecker.cls_checks`: register a check in the
-/// class-level registry copied by future `FormatChecker::new()` calls.
+/// class-level registry copied by future `FormatChecker()` calls.
 pub fn FormatChecker::cls_checks(
   format : String,
   func : FormatCheckFn,
