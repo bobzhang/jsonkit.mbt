@@ -21,7 +21,7 @@ fn JsonScanner::error(
 
 ///|
 fn JsonScanner::char_at(self : JsonScanner, idx : Int32) -> Int32 {
-  self.s.code_unit_at(idx).to_int()
+  self.s[idx].to_int()
 }
 
 ///|
@@ -331,7 +331,7 @@ pub fn loads(s : String) -> Json raise JSONDecodeError {
 fn dumps_string(buf : StringBuilder, s : String) -> Unit {
   buf.write_char('"')
   for i in 0..<s.length() {
-    let c = s.code_unit_at(i).to_int()
+    let c = s[i].to_int()
     match c {
       0x22 => buf.write_string("\\\"")
       0x5c => buf.write_string("\\\\")
@@ -346,7 +346,7 @@ fn dumps_string(buf : StringBuilder, s : String) -> Unit {
         let hex = "0123456789abcdef"
         for shift in [12, 8, 4, 0] {
           buf.write_char(
-            Int32::unsafe_to_char(hex.code_unit_at((c >> shift) & 0xf).to_int()),
+            Int32::unsafe_to_char(hex[(c >> shift) & 0xf].to_int()),
           )
         }
       }
@@ -420,20 +420,14 @@ fn py_repr_string(buf : StringBuilder, s : String) -> Unit {
     } else if code < 0x20 || (code >= 0x7f && code <= 0xa0) || code == 0xad {
       let hex = "0123456789abcdef"
       buf.write_string("\\x")
-      buf.write_char(
-        Int32::unsafe_to_char(hex.code_unit_at(code >> 4).to_int()),
-      )
-      buf.write_char(
-        Int32::unsafe_to_char(hex.code_unit_at(code & 0xf).to_int()),
-      )
+      buf.write_char(Int32::unsafe_to_char(hex[code >> 4].to_int()))
+      buf.write_char(Int32::unsafe_to_char(hex[code & 0xf].to_int()))
     } else if code >= 0xd800 && code <= 0xdfff {
       let hex = "0123456789abcdef"
       buf.write_string("\\u")
       for shift in [12, 8, 4, 0] {
         buf.write_char(
-          Int32::unsafe_to_char(
-            hex.code_unit_at((code >> shift) & 0xf).to_int(),
-          ),
+          Int32::unsafe_to_char(hex[(code >> shift) & 0xf].to_int()),
         )
       }
     } else {

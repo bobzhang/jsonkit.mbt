@@ -171,7 +171,7 @@ test "individual formats" {
 /// lengths first).
 fn lexicographic(a : String, b : String) -> Int32 {
   for i in 0..<@cmp.minimum(a.length(), b.length()) {
-    let c = a.code_unit_at(i).compare(b.code_unit_at(i))
+    let c = a[i].compare(b[i])
     if c != 0 {
       return c
     }
