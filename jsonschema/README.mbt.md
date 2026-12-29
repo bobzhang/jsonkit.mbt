@@ -176,9 +176,10 @@ works (python-jsonschema, CPython, the Unicode data, the format-checking
 libraries, the JSON-Schema-Test-Suite, ...) this module derives from.
 
 `scripts/` regenerates the embedded data (`gen_unicodedata.py`,
-`gen_format_data.py`, `gen_specifications.py`) and the suite tests
-(`suite_oracle.py` records upstream's outcomes, `gen_suite.py` writes
-`suite/gen_*_test.mbt`).
+`gen_format_data.py`, `gen_specifications.mbtx`) and the suite tests
+(`suite_oracle.py` records upstream's outcomes, `gen_suite.mbtx` writes
+`suite/gen_*_test.mbt`). Run the `.mbtx` generators with
+`moon run --target native jsonschema/scripts/<script>.mbtx`.
 
 ## Deviations from upstream
 

@@ -3,7 +3,7 @@ The test classes of upstream's ``test_jsonschema_test_suite.py``: for each,
 the (suite version, file) groups it runs, the validator, whether a format
 checker is passed, and which skip function applies.
 
-Shared by ``suite_oracle.py`` and ``gen_suite.py``.
+Used by ``suite_oracle.py`` (the same group list is kept in ``gen_suite.mbtx``).
 """
 import os
 
