@@ -5,7 +5,7 @@ installed, i.e. without the GPL ``rfc3987`` package)
 fares on each JSON-Schema-Test-Suite test, mirroring the test classes of
 upstream's ``jsonschema/tests/test_jsonschema_test_suite.py``.
 
-The result (``suite_oracle.json``) is consumed by ``gen_suite.py``: each
+The result (``suite_oracle.json``) is consumed by ``gen_suite.mbtx``: each
 generated MoonBit test knows upstream's outcome (valid / invalid / error)
 and whether upstream skips it, so the port is held to *upstream's*
 behaviour, including the cases where upstream disagrees with the suite.

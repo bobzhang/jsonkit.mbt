@@ -1,0 +1,136 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+}
+----
+
+///|
+/// Clone the upstream sources this workspace was ported from, pinned to the
+/// exact commits used, into ./upstream (git-ignored). The generator scripts in
+/// each module's scripts/ directory read fixtures from there.
+
+///|
+let upstreams : Array[(String, String, String)] = [
+  ("jsonschema", "https://github.com/python-jsonschema/jsonschema", "51cd75e"),
+  ("referencing", "https://github.com/python-jsonschema/referencing", "80895e5"),
+  (
+    "jsonschema-specifications", "https://github.com/python-jsonschema/jsonschema-specifications",
+    "7319b3c",
+  ),
+  (
+    "JSON-Schema-Test-Suite", "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+    "5b0ee16",
+  ),
+  (
+    "referencing-suite", "https://github.com/python-jsonschema/referencing-suite",
+    "a13bcf6",
+  ),
+  ("jmespath.py", "https://github.com/jmespath/jmespath.py", "2812594"),
+]
+
+///|
+async fn find_workspace_root_from(start : String) -> String? {
+  let mut dir = @path.Path(start).resolve()
+  for ;; {
+    if @fs.exists((dir / "moon.work").to_string()) {
+      return Some(dir.to_string())
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      return None
+    }
+    dir = parent
+  }
+}
+
+///|
+async fn find_workspace_root() -> String {
+  if @env.current_dir() is Some(cwd) {
+    if find_workspace_root_from(cwd) is Some(root) {
+      return root
+    }
+  }
+  let args = @env.args()
+  if !args.is_empty() {
+    let exe_dir = @path.Path(args[0]).dirname().to_string()
+    if find_workspace_root_from(exe_dir) is Some(root) {
+      return root
+    }
+  }
+  fail("could not locate workspace root containing moon.work")
+}
+
+///|
+async fn is_dir(path : String) -> Bool {
+  @fs.exists(path) && @fs.kind(path) == Directory
+}
+
+///|
+async fn fetch_repo(
+  upstream_dir : String,
+  name : String,
+  url : String,
+  rev : String,
+) -> Unit {
+  let dest = "\{upstream_dir}/\{name}"
+  if !is_dir(dest) {
+    @process.run(
+      "git",
+      ["clone", "--quiet", url, dest],
+      stdout=Inherit,
+      stderr=Inherit,
+      accepted_exit_code=code => code == 0,
+    )
+    |> ignore
+  }
+  @process.run(
+    "git",
+    ["-C", dest, "fetch", "--quiet", "--depth", "1", "origin", rev],
+    stdout=Discard,
+    stderr=Discard,
+    accepted_exit_code=_ => true,
+  )
+  |> ignore
+  @process.run(
+    "git",
+    ["-C", dest, "checkout", "--quiet", rev],
+    stdout=Inherit,
+    stderr=Inherit,
+    accepted_exit_code=code => code == 0,
+  )
+  |> ignore
+  println("upstream/\{name} @ \{rev}")
+}
+
+///|
+fn print_usage() -> Unit {
+  println("Usage: moon run --target native scripts/fetch_upstream.mbtx")
+  println("")
+  println(
+    "Clone the pinned upstream repositories into ./upstream (git-ignored).",
+  )
+}
+
+///|
+fn main {
+  let args = @env.args()
+  for i in 1..<args.length() {
+    match args[i] {
+      "-h" | "--help" => {
+        print_usage()
+        return
+      }
+      arg => fail("unexpected argument: \{arg}")
+    }
+  }
+  let root = find_workspace_root()
+  let upstream_dir = "\{root}/upstream"
+  @fs.mkdir(upstream_dir, recursive=true, allow_existing=true)
+  for entry in upstreams {
+    let (name, url, rev) = entry
+    fetch_repo(upstream_dir, name, url, rev)
+  }
+}

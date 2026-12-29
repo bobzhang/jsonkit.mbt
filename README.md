@@ -27,12 +27,13 @@ for p in jmespath referencing referencing/urllib referencing/jsonschema jsonsche
 ```
 
 The generated test files (compliance suites, differential tests, embedded
-metaschemas, Unicode tables) are produced by the Python scripts in each
-module's `scripts/` directory from the upstream sources. To fetch those at
-the pinned commits:
+metaschemas, Unicode tables) are produced by the scripts in each module's
+`scripts/` directory (standalone MoonBit `.mbtx` scripts, plus Python oracle
+scripts where upstream Python libraries are queried) from the upstream sources.
+To fetch those at the pinned commits:
 
 ```bash
-./scripts/fetch_upstream.sh
+moon run --target native scripts/fetch_upstream.mbtx
 ```
 
 Reviews of the port by an independent model are kept in [docs/reviews](docs/reviews).

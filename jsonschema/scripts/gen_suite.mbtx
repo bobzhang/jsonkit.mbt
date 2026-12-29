@@ -1,0 +1,427 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/path",
+}
+----
+
+///|
+/// Generate MoonBit tests from the official JSON-Schema-Test-Suite.
+///
+/// For every (test class, suite file) group run by upstream's
+/// `jsonschema/tests/test_jsonschema_test_suite.py` this writes
+/// `jsonschema/suite/gen_<class>_<file>_test.mbt`, embedding the suite file
+/// verbatim (`#|` raw lines, parsed at test time by `@jsonschema.loads`, so
+/// numeric spellings survive) together with upstream python-jsonschema's
+/// recorded outcome for each test (`suite_oracle.json`, from `suite_oracle.py`).
+///
+/// The remote documents (`remotes/`, served at `http://localhost:1234/`)
+/// are embedded in `jsonschema/suite/gen_remotes_test.mbt`.
+///
+/// Usage:
+///
+///   moon run --target native jsonschema/scripts/gen_suite.mbtx
+///   moon run --target native jsonschema/scripts/gen_suite.mbtx -- --formats-only
+
+///|
+async fn find_workspace_root_from(start : String) -> String? {
+  let mut dir = @path.Path(start).resolve()
+  for ;; {
+    if @fs.exists((dir / "moon.work").to_string()) {
+      return Some(dir.to_string())
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      return None
+    }
+    dir = parent
+  }
+}
+
+///|
+async fn find_workspace_root() -> String {
+  if @env.current_dir() is Some(cwd) {
+    if find_workspace_root_from(cwd) is Some(root) {
+      return root
+    }
+  }
+  let args = @env.args()
+  if !args.is_empty() {
+    let exe_dir = @path.Path(args[0]).dirname().to_string()
+    if find_workspace_root_from(exe_dir) is Some(root) {
+      return root
+    }
+  }
+  fail("could not locate workspace root containing moon.work")
+}
+
+///|
+async fn glob_json(
+  suite : String,
+  version : String,
+  sub : String,
+) -> Array[(String, String)] {
+  let dir = if sub == "" {
+    "\{suite}/tests/\{version}"
+  } else {
+    "\{suite}/tests/\{version}/\{sub}"
+  }
+  let entries = @fs.readdir(dir)
+  entries.sort_by(String::lexical_compare)
+  let out : Array[(String, String)] = []
+  for f in entries {
+    if f.has_suffix(".json") {
+      let rel = if sub == "" { f } else { "\{sub}/\{f}" }
+      out.push((version, rel))
+    }
+  }
+  out
+}
+
+///|
+async fn cases(suite : String, version : String) -> Array[(String, String)] {
+  glob_json(suite, version, "")
+}
+
+///|
+async fn format_cases(
+  suite : String,
+  version : String,
+) -> Array[(String, String)] {
+  glob_json(suite, version, "optional/format")
+}
+
+///|
+fn optional_case(version : String, name : String) -> Array[(String, String)] {
+  [(version, "optional/\{name}.json")]
+}
+
+///|
+fn concat_groups(
+  parts : Array[Array[(String, String)]],
+) -> Array[(String, String)] {
+  let out : Array[(String, String)] = []
+  for part in parts {
+    for item in part {
+      out.push(item)
+    }
+  }
+  out
+}
+
+///|
+async fn configs(
+  suite : String,
+) -> Array[(String, Array[(String, String)], Bool)] {
+  let d3 = "draft3"
+  let d4 = "draft4"
+  let d6 = "draft6"
+  let d7 = "draft7"
+  let d19 = "draft2019-09"
+  let d20 = "draft2020-12"
+  [
+    (
+      "TestDraft3",
+      concat_groups([
+        cases(suite, d3),
+        format_cases(suite, d3),
+        optional_case(d3, "bignum"),
+        optional_case(d3, "non-bmp-regex"),
+        optional_case(d3, "zeroTerminatedFloats"),
+      ]),
+      true,
+    ),
+    (
+      "TestDraft4",
+      concat_groups([
+        cases(suite, d4),
+        format_cases(suite, d4),
+        optional_case(d4, "bignum"),
+        optional_case(d4, "float-overflow"),
+        optional_case(d4, "id"),
+        optional_case(d4, "non-bmp-regex"),
+        optional_case(d4, "zeroTerminatedFloats"),
+      ]),
+      true,
+    ),
+    (
+      "TestDraft6",
+      concat_groups([
+        cases(suite, d6),
+        format_cases(suite, d6),
+        optional_case(d6, "bignum"),
+        optional_case(d6, "float-overflow"),
+        optional_case(d6, "id"),
+        optional_case(d6, "non-bmp-regex"),
+      ]),
+      true,
+    ),
+    (
+      "TestDraft7",
+      concat_groups([
+        cases(suite, d7),
+        format_cases(suite, d7),
+        optional_case(d7, "bignum"),
+        optional_case(d7, "cross-draft"),
+        optional_case(d7, "float-overflow"),
+        optional_case(d6, "id"),
+        optional_case(d7, "non-bmp-regex"),
+        optional_case(d7, "unknownKeyword"),
+      ]),
+      true,
+    ),
+    (
+      "TestDraft201909",
+      concat_groups([
+        cases(suite, d19),
+        optional_case(d19, "anchor"),
+        optional_case(d19, "bignum"),
+        optional_case(d19, "cross-draft"),
+        optional_case(d19, "float-overflow"),
+        optional_case(d19, "id"),
+        optional_case(d19, "no-schema"),
+        optional_case(d19, "non-bmp-regex"),
+        optional_case(d19, "refOfUnknownKeyword"),
+        optional_case(d19, "unknownKeyword"),
+      ]),
+      false,
+    ),
+    ("TestDraft201909Format", format_cases(suite, d19), true),
+    (
+      "TestDraft202012",
+      concat_groups([
+        cases(suite, d20),
+        optional_case(d19, "anchor"),
+        optional_case(d20, "bignum"),
+        optional_case(d20, "cross-draft"),
+        optional_case(d20, "float-overflow"),
+        optional_case(d20, "id"),
+        optional_case(d20, "no-schema"),
+        optional_case(d20, "non-bmp-regex"),
+        optional_case(d20, "refOfUnknownKeyword"),
+        optional_case(d20, "unknownKeyword"),
+      ]),
+      false,
+    ),
+    ("TestDraft202012Format", format_cases(suite, d20), true),
+  ]
+}
+
+///|
+fn raw_lines(text : String, indent : String) -> String {
+  let out : Array[String] = []
+  for line in text.trim_end(chars="\n").split("\n") {
+    out.push("\{indent}#|\{line}")
+  }
+  out.join("\n")
+}
+
+///|
+fn is_ascii_alnum(ch : Char) -> Bool {
+  (ch >= 'A' && ch <= 'Z') ||
+  (ch >= 'a' && ch <= 'z') ||
+  (ch >= '0' && ch <= '9')
+}
+
+///|
+fn to_ascii_lower(ch : Char) -> Char {
+  if ch >= 'A' && ch <= 'Z' {
+    (ch.to_int() + 32).unsafe_to_char()
+  } else {
+    ch
+  }
+}
+
+///|
+fn to_ascii_upper(ch : Char) -> Char {
+  if ch >= 'a' && ch <= 'z' {
+    (ch.to_int() - 32).unsafe_to_char()
+  } else {
+    ch
+  }
+}
+
+///|
+fn sanitize(s : String) -> String {
+  let buf = StringBuilder()
+  let mut in_sep = false
+  let mut has_output = false
+  for ch in s {
+    if is_ascii_alnum(ch) {
+      if in_sep {
+        buf.write_char('_')
+        in_sep = false
+      }
+      buf.write_char(to_ascii_lower(ch))
+      has_output = true
+    } else if has_output {
+      in_sep = true
+    }
+  }
+  buf.to_string()
+}
+
+///|
+fn oracle_string(results : Json) -> String raise {
+  guard results is Array(rows) else { fail("invalid oracle rows") }
+  let buf = StringBuilder()
+  for row in rows {
+    guard row is Array(entries) else { fail("invalid oracle row") }
+    for entry in entries {
+      guard entry is [String(outcome), reason] else {
+        fail("invalid oracle entry")
+      }
+      guard outcome.get_char(0) is Some(ch) else {
+        fail("empty oracle outcome")
+      }
+      if reason is Null {
+        buf.write_char(ch)
+      } else {
+        buf.write_char(to_ascii_upper(ch))
+      }
+    }
+  }
+  buf.to_string()
+}
+
+///|
+async fn collect_remotes(
+  base_dir : String,
+  rel_prefix : String,
+  out : Array[String],
+) -> Unit {
+  let dir = if rel_prefix == "" {
+    base_dir
+  } else {
+    "\{base_dir}/\{rel_prefix}"
+  }
+  let entries = @fs.readdir(dir)
+  entries.sort_by(String::lexical_compare)
+  for entry in entries {
+    let rel = if rel_prefix == "" { entry } else { "\{rel_prefix}/\{entry}" }
+    let full = "\{base_dir}/\{rel}"
+    if @fs.kind(full) == Directory {
+      collect_remotes(base_dir, rel, out)
+    } else if entry.has_suffix(".json") {
+      out.push(rel)
+    }
+  }
+}
+
+///|
+fn print_usage() -> Unit {
+  println(
+    "Usage: moon run --target native jsonschema/scripts/gen_suite.mbtx [-- --formats-only]",
+  )
+  println("")
+  println("Options:")
+  println("  --formats-only  only generate optional/format groups (phase 1)")
+  println("  -h, --help      show this help message")
+}
+
+///|
+fn main {
+  let args = @env.args()
+  let mut formats_only = false
+  for i in 1..<args.length() {
+    match args[i] {
+      "--formats-only" => formats_only = true
+      "-h" | "--help" => {
+        print_usage()
+        return
+      }
+      arg => fail("unexpected argument: \{arg}")
+    }
+  }
+  let root = find_workspace_root()
+  let suite = match @env.get_env_var("JSON_SCHEMA_TEST_SUITE") {
+    Some(v) if v != "" => v
+    _ => "\{root}/upstream/JSON-Schema-Test-Suite"
+  }
+  let out_dir = "\{root}/jsonschema/suite"
+  let oracle_path = "\{root}/jsonschema/scripts/suite_oracle.json"
+  let oracle : Map[String, Json] = if @fs.exists(oracle_path) {
+    match @json.parse(@fs.read_text(oracle_path)) {
+      Object(map) => map
+      _ => fail("expected JSON object in \{oracle_path}")
+    }
+  } else {
+    {}
+  }
+  @fs.mkdir(out_dir, recursive=true, allow_existing=true)
+  for entry in @fs.readdir(out_dir) {
+    if entry.has_prefix("gen_") && entry.has_suffix("_test.mbt") {
+      @fs.remove("\{out_dir}/\{entry}")
+    }
+  }
+  let mut count = 0
+  for cfg in configs(suite) {
+    let (cls_name, groups, use_format) = cfg
+    for item in groups {
+      let (version, rel) = item
+      if formats_only && !rel.has_prefix("optional/format/") {
+        continue
+      }
+      let path = "\{suite}/tests/\{version}/\{rel}"
+      let text = @fs.read_text(path)
+      let key = "\{cls_name}|\{version}/\{rel}"
+      let upstream = match oracle.get(key) {
+        Some(v) => oracle_string(v)
+        None => ""
+      }
+      let rel_stem = rel.strip_suffix(".json").unwrap().to_owned()
+      let name = "gen_\{sanitize(cls_name)}_\{sanitize(version)}_\{sanitize(rel_stem)}_test.mbt"
+      let fmt_str = if use_format { "true" } else { "false" }
+      let raw = raw_lines(text, "        ")
+      let body = "// Code generated by jsonschema/scripts/gen_suite.mbtx. DO NOT EDIT.\n\n" +
+        "///|\n" +
+        "test \"\{cls_name}: \{version}/\{rel}\" {\n" +
+        "  inspect(\n" +
+        "    run_suite_file(\n" +
+        "      \"\{cls_name}\",\n" +
+        "      \"\{version}\",\n" +
+        "      \"\{rel}\",\n" +
+        "      format_checker=\{fmt_str},\n" +
+        "      upstream=\"\{upstream}\",\n" +
+        "      (\n" +
+        "\{raw}\n" +
+        "      ),\n" +
+        "    ),\n" +
+        "    content=\"\",\n" +
+        "  )\n" +
+        "}\n"
+      @fs.write_text("\{out_dir}/\{name}", body, create_mode=CreateOrTruncate)
+      count += 1
+    }
+  }
+  if !formats_only {
+    let remotes_root = "\{suite}/remotes"
+    let remote_rels : Array[String] = []
+    collect_remotes(remotes_root, "", remote_rels)
+    remote_rels.sort_by(String::lexical_compare)
+    let lines : Array[String] = [
+      "// Code generated by jsonschema/scripts/gen_suite.mbtx. DO NOT EDIT.", "",
+      "///|", "/// The suite's `remotes/` documents: (path relative to `remotes/`,",
+      "/// document text).", "let suite_remotes : Array[(String, String)] = [",
+    ]
+    for rel in remote_rels {
+      let text = @fs.read_text("\{remotes_root}/\{rel}")
+      lines.push("  (")
+      lines.push("    \"\{rel}\",")
+      lines.push("    (")
+      lines.push(raw_lines(text, "      "))
+      lines.push("    ),")
+      lines.push("  ),")
+    }
+    lines.push("]")
+    @fs.write_text(
+      "\{out_dir}/gen_remotes_test.mbt",
+      lines.join("\n") + "\n",
+      create_mode=CreateOrTruncate,
+    )
+  }
+  @stdio.stderr.text.write("wrote \{count} suite test files\n")
+}
